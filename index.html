@@ -74,8 +74,11 @@ h1{font-weight:400;font-size:calc(64*var(--m));line-height:.82;text-align:center
 .tag{background:var(--ink);border-radius:calc(12*var(--m));padding:calc(7*var(--m)) calc(16*var(--m));text-align:center;font-size:calc(19*var(--m));line-height:1.25}.tag span{display:block;font-size:calc(14*var(--m));color:var(--gold)}
 #ward{display:flex;width:100%;gap:calc(8*var(--m));height:calc(58*var(--m))}
 #wl,#wr{width:calc(54*var(--m));flex:none;position:relative}#wl:after,#wr:after{content:"";position:absolute;inset:28% 32%;background:var(--ink);clip-path:polygon(100% 0,100% 100%,0 50%)}#wr:after{clip-path:polygon(0 0,0 100%,100% 50%)}
-#wi{flex:1;background:var(--ink);border-radius:calc(14*var(--m));text-align:center;padding:calc(6*var(--m)) calc(16*var(--m))}#wi b{font-weight:400;display:block;font-size:calc(21*var(--m));line-height:1}#wi span{font-size:calc(12.5*var(--m));color:#cbbfd8;display:block;margin:calc(2*var(--m)) 0 calc(4*var(--m))}#wi.no span{color:var(--gold)}
-.bar{width:100%;height:calc(7*var(--m));background:#4d4360;border-radius:99px;overflow:hidden;flex:none}.bar div{height:100%;background:var(--gold);border-radius:99px}#wi:not(.no) .bar div{background:#6fbf73}
+#wi{flex:1;min-width:0;position:relative;color:var(--cream);border:0;box-shadow:none;background:var(--ink);border-radius:calc(14*var(--m));text-align:center;padding:calc(6*var(--m)) calc(16*var(--m))}#wi b{font-weight:400;display:block;font-size:calc(21*var(--m));line-height:1}#wi span{font-size:calc(12.5*var(--m));color:#cbbfd8;display:block;margin:calc(2*var(--m)) 0 calc(4*var(--m))}#wi.no #ws{color:var(--gold)}#wi.can{background:var(--gold);color:var(--ink);box-shadow:0 calc(5*var(--m)) 0 var(--ink);border:calc(3.5*var(--m)) solid var(--ink);padding-top:calc(3*var(--m))}#wi.can #ws{color:var(--ink)}#wi.can .bar{display:none}
+.bar{width:100%;height:calc(7*var(--m));background:#4d4360;border-radius:99px;overflow:hidden;flex:none}.bar div,.bar #wfill{height:100%;background:var(--gold);border-radius:99px;margin:0;display:block}#wi span.bar{margin:0;display:block}#wi.on .bar #wfill{background:#6fbf73}
+#wnew,#mb{font-style:normal;background:var(--red);color:var(--cream);border:calc(2.5*var(--m)) solid var(--ink);border-radius:99px;font-size:calc(14*var(--m));padding:calc(1*var(--m)) calc(9*var(--m));line-height:1.3}#wnew:empty,#mb:empty{display:none}#mb{margin-left:calc(6*var(--m))}
+#wnew{position:absolute;right:calc(-6*var(--m));top:calc(-13*var(--m));transform:rotate(6deg);animation:nw 1.1s infinite}#wnew.hot{font-size:calc(18*var(--m))}@keyframes nw{0%,60%,100%{transform:rotate(6deg) scale(1)}75%{transform:rotate(-4deg) scale(1.18)}}
+.dot:before{content:"";position:absolute;z-index:1;right:calc(-7*var(--m));top:calc(-8*var(--m));width:calc(15*var(--m));height:calc(15*var(--m));border-radius:50%;background:var(--red);border:calc(2.5*var(--m)) solid var(--ink)}
 .ic{position:absolute;top:calc(env(safe-area-inset-top) + 12*var(--m));left:calc(env(safe-area-inset-left) + 12*var(--m));width:max(44px,calc(44*var(--m)));height:max(44px,calc(44*var(--m)));background:var(--ink);color:var(--cream);border:0;box-shadow:none;border-radius:calc(12*var(--m))}.ic.r{left:auto;right:calc(env(safe-area-inset-right) + 12*var(--m))}.ic svg{width:62%;display:block;margin:auto}.ic .x,.ic[aria-pressed=false] .w{display:none}.ic[aria-pressed=false] .x{display:block}.ic[aria-pressed=false]{color:#a79bb8}#ttl .big{height:calc(58*var(--m))}
 /* results + pause */
 .over #res0{display:flex;align-items:flex-end}.pause #pz{display:flex;align-items:center;background:rgba(29,22,38,.72)}
@@ -105,11 +108,11 @@ h1{font-weight:400;font-size:calc(64*var(--m));line-height:.82;text-align:center
   <div id="hint" class="out"></div><div id="banner"><div><span id="ba"></span><span id="bb"></span><span id="bc"></span></div></div>
 </div>
 <div id="ttl" class="scr"><button class="ic" data-t="sound" data-i="1"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="w" d="M16 8.500q3 3.500 0 7M18.500 6q5 6 0 12" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button><button class="ic r" data-t="buzz" data-i="1"><svg viewBox="0 0 24 24"><rect x="7.500" y="3" width="9" height="18" rx="2" fill="currentColor"/><path class="w" d="M4 8v8M20 8v8M1.500 10v4M22.500 10v4" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><path class="x" d="M3 21L21 3" stroke="#e2402f" stroke-width="3" stroke-linecap="round"/></svg></button><div class="col"><h1 class="out"><em>FEED</em>THE MAN</h1></div>
-  <div class="col"><div class="tag"><div id="tb"></div><span id="tr"></span></div><button id="play" class="big">PLAY</button><div id="ward"><button id="wl" aria-label="Previous outfit"></button><div id="wi"><b id="wn"></b><span id="ws"></span><div class="bar"><div id="wfill"></div></div></div><button id="wr" aria-label="Next outfit"></button></div></div></div>
+  <div class="col"><div class="tag"><div id="tb"></div><span id="tr"></span></div><button id="play" class="big">PLAY</button><div id="ward"><button id="wl" aria-label="Previous outfit"></button><button id="wi"><i id="wnew"></i><b id="wn"></b><span id="ws"></span><span class="bar"><span id="wfill"></span></span></button><button id="wr" aria-label="Next outfit"></button></div></div></div>
 <div id="res0" class="scr"><div id="panel" class="col">
   <div class="c1"><div id="rt"></div><div id="rs">0</div><div id="rbar"><div id="rfill"></div></div><div id="rg"></div>
   <div id="stats"><div><b id="st1"></b><span>BITES</span></div><div><b id="st2"></b><span>PERFECT</span></div><div><b id="st3"></b><span>TOP COMBO</span></div><div><b id="st4"></b><span>COURSE</span></div></div></div>
-  <div class="c2"><div id="hw"><span>LAST<br>RUNS</span><div id="hist"></div></div><div id="rn"></div><div class="bar" id="nbar"><div id="nfill"></div></div><button id="again" class="big">PLAY AGAIN</button><button id="menu" class="sm" style="width:100%;flex:none">MENU</button></div></div></div>
+  <div class="c2"><div id="hw"><span>LAST<br>RUNS</span><div id="hist"></div></div><div id="rn"></div><div class="bar" id="nbar"><div id="nfill"></div></div><button id="again" class="big">PLAY AGAIN</button><button id="menu" class="sm" style="width:100%;flex:none">MENU <i id="mb"></i></button></div></div></div>
 <div id="pz" class="scr"><div class="col"><h2 class="out">PAUSED</h2><button id="res" class="big">RESUME</button><div class="row"><button class="sm" data-t="sound"></button><button class="sm" data-t="buzz"></button></div><div class="row"><button id="rst" class="sm">RESTART</button><button id="quit" class="sm">QUIT</button></div></div></div>
 <script>
 (() => {
@@ -422,6 +425,7 @@ function animMouth(dt, f, live, vx){
     else if(M.bt < .12){ o = 0; w = 30; puff = 1; out = 0; }
     else if(M.bt < .36){ const k = (M.bt-.12)/.24; o = .02; w = 34; puff = 1; side = k < .34 ? -1 : k < .67 ? 1 : -1; out = 0; sm = .6; }   // food sloshes cheek to cheek
     else if(M.bt < .62 && M.happy){ o *= .62; out = 0; M.lick = (M.bt-.36)/.26; }             // licks his lips
+  } else if(rw){ if(rw.open){ o = 1; out = .6+.25*Math.sin(T*9); sway = Math.sin(T*7)*20; sm = 1; } else { o = .08; w = 30; out = 0; sm = 0; }
   } else if(state === "over"){ o = .16; w = 38; sm = -1; out = .55; sway = 12; }
   else { const k = (T*.42)%1; if(k < .5){ o = .92+.05*Math.sin(T*6); out = .55+.3*Math.sin(T*7); sway = Math.sin(T*3.5)*20; } else if(k < .74){ o = .02; w = 34; puff = 1; side = Math.floor((k-.5)*25)%2 ? 1 : -1; out = 0; } else if(k < .9){ o = .55; out = 0; M.lick = (k-.74)/.16; } else { o = .9; out = .2; } }
   const n = Math.max(1, Math.ceil(dt/.008)), h = dt/n;
@@ -475,7 +479,8 @@ function drawJaw(f, L, k){                                    // origin = centre
 
 // wardrobe state: outfits are kept forever once earned
 save.own = save.own || []; if(typeof save.fit === "number"){ const old = [["tux",0],["chef",12000],["track",65000],["king",120000]]; for(const [id,at] of old) if(save.best >= at && !save.own.includes(id)) save.own.push(id); save.fit = (old[save.fit]||old[0])[0]; }
-const earn = s => FITS.filter(f => f.at <= s && !save.own.includes(f.id)).map(f => (save.own.push(f.id), f)); earn(save.best); if(!save.own.includes(save.fit)) save.fit = "tux"; store();
+save.fresh = (save.fresh || []).filter(id => save.own.includes(id));
+const earn = s => FITS.filter(f => f.at <= s && !save.own.includes(f.id)).map(f => { save.own.push(f.id); if(f.at) save.fresh.push(f.id); return f; }); earn(save.best); if(!save.own.includes(save.fit)) save.fit = "tux"; store();
 const owns = i => save.own.includes(FITS[i].id), nextFit = s => FITS.find(f => f.at > s && !save.own.includes(f.id));
 let look = fitI(save.fit);
 
@@ -500,7 +505,7 @@ let recT = 0, R = null, state = "title", acc = 0, last = 0, T = 0, startBest = 0
 const show = s => { state = s; body.className = s; };
 let nextAt = 0, wonNow = [];
 function begin(){
-  audio(); R = newRun((Math.random()*2**31)|0); startBest = save.best; record = false; recT = 0; look = fitI(save.fit); wonNow = []; { const n = nextFit(0); nextAt = n ? n.at : Infinity; } acc = 0; fall.length = 0; hurt = 0; holding = 0;
+  audio(); R = newRun((Math.random()*2**31)|0); startBest = save.best; record = false; recT = 0; rw = null; if(state === "title" && owns(look)) wear(look, true); look = fitI(save.fit); wonNow = []; { const n = nextFit(0); nextAt = n ? n.at : Infinity; } acc = 0; fall.length = 0; hurt = 0; holding = 0;
   for(const p of pops) p.l = 0; shown = {}; body.classList.remove("rage"); show("play"); hint(save.runs < 3 ? "TAP TO FEED HIM" : ""); banner("COURSE 1", R ? courseOf(0).name : ""); note(392,.1,"triangle",.2); note(587,.14,"triangle",.2,0,.08);
 }
 function hint(t){ $("hint").textContent = t; $("hint").classList.toggle("on", !!t); }
@@ -550,9 +555,9 @@ function events(){
     else if(e.k === "over") finish();
   }
   R.ev.length = 0;
-  if(R.score >= nextAt){ const got = FITS.filter(x => x.at <= R.score && x.at >= nextAt && !save.own.includes(x.id)); for(const g of got) wonNow.push(g); const n = nextFit(R.score); nextAt = n ? n.at : Infinity;
+  if(state === "play" && R.score >= nextAt){ const got = FITS.filter(x => x.at <= R.score && x.at >= nextAt && !save.own.includes(x.id)); for(const g of got) wonNow.push(g); const n = nextFit(R.score); nextAt = n ? n.at : Infinity;
     if(got.length){ pop(got[got.length-1].n + " UNLOCKED!", cx, MOUTH-150, 36, CREAM, 1.9); [0,2,4,7].forEach((i,k) => note(pitch(i+5),.18,"square",.07,0,.08*k)); buzz([20,30,20,30,60]); burst(cx, MOUTH-120, 34, [GOLD,CREAM,"#5b2a86",TEAL], 1.6); } }
-  if(startBest && !record && R.score > startBest){ record = true; recT = 2.5; pop("NEW RECORD!", cx, MOUTH-225, 48, GOLD, 1.8); burst(cx, MOUTH-140, 70, [GOLD,CREAM,RED,"#ff8fa3"], 2); [0,2,4,5,7,9].forEach((i,k) => note(pitch(i+2),.2,"triangle",.2,0,.07*k)); buzz([30,30,30,30,120]); }
+  if(state === "play" && startBest && !record && R.score > startBest){ record = true; recT = 2.5; pop("NEW RECORD!", cx, MOUTH-225, 48, GOLD, 1.8); burst(cx, MOUTH-140, 70, [GOLD,CREAM,RED,"#ff8fa3"], 2); [0,2,4,5,7,9].forEach((i,k) => note(pitch(i+2),.2,"triangle",.2,0,.07*k)); buzz([30,30,30,30,120]); }
 }
 function finish(){
   body.classList.remove("rage"); const s = R.score, was = save.best; hint("");
@@ -563,29 +568,43 @@ function finish(){
   $("rfill").style.width = Math.max(3, Math.min(100, s/Math.max(1, was, s)*100)) + "%";
   $("st1").textContent = R.bites; $("st2").textContent = (tries ? Math.round(R.perfect/tries*100) : 0) + "%"; $("st3").textContent = R.maxCombo; $("st4").textContent = R.n+1;
   const mx = Math.max(1, ...save.hist); $("hist").innerHTML = save.hist.map((v,i) => `<i class="${i === save.hist.length-1 ? "now" : ""}" style="height:${Math.max(6, v/mx*100)}%"></i>`).join("");
-  $("rn").textContent = nu.length ? "UNLOCKED: " + nu.map(f => f.n).join(", ") : next ? "NEXT OUTFIT: " + next.n + " AT " + fmt(next.at) : "EVERY OUTFIT EARNED";
+  $("rn").textContent = nu.length ? "NEW IN THE MENU: " + (nu.length > 2 ? nu.length + " OUTFITS" : nu.map(f => f.n).join(" + ")) : next ? "NEXT OUTFIT: " + next.n + " AT " + fmt(next.at) : "EVERY OUTFIT EARNED";
   $("rn").className = nu.length ? "win" : ""; $("nbar").style.display = next && !nu.length ? "" : "none"; if(next) $("nfill").style.width = Math.max(2, s/next.at*100) + "%";
-  if(nu.length) save.fit = nu[nu.length-1].id; look = fitI(save.fit); store();
-  note(330,.25,"triangle",.22,300); note(247,.3,"triangle",.22,220,.2); note(165,.6,"triangle",.25,120,.42); buzz([60,50,120]);
+  look = fitI(save.fit); store(); badge();
+  const results = () => {
+  if(!nu.length){ note(330,.25,"triangle",.22,300); note(247,.3,"triangle",.22,220,.2); note(165,.6,"triangle",.25,120,.42); buzz([60,50,120]); }
   show("over"); $("panel").classList.add("lock"); setTimeout(() => $("panel").classList.remove("lock"), 550);
   const t0 = performance.now(); (function tick(){ if(state !== "over") return; const k = Math.min(1, (performance.now()-t0)/650), e = 1-(1-k)**3; $("rs").textContent = fmt(s*e); if(k < 1) requestAnimationFrame(tick); })();
   if(s > was) for(let i=0;i<4;i++) setTimeout(() => state === "over" && burst(VW/2+(i%2?90:-90), MOUTH-150, 30, [GOLD,CREAM,RED], 1.7), i*180);
+  };
+  if(nu.length) reward(nu, s, results); else results();
 }
 function title(){
   show("title"); R = null; look = fitI(save.fit); $("tb").textContent = save.best ? "BEST " + fmt(save.best) : "HOW LONG CAN YOU KEEP HIM FED?";
   $("tr").textContent = save.best ? save.own.length + " OF " + FITS.length + " OUTFITS EARNED" : "One button. Tap when his mouth lines up."; closet();
 }
-function closet(){ const f = FITS[look], ok = owns(look); $("wn").textContent = f.n; $("ws").textContent = ok ? (save.own.length > 1 ? (look+1) + " / " + FITS.length + "  ·  WEARING" : "WEARING") : "LOCKED  ·  SCORE " + fmt(f.at); $("wi").className = ok ? "" : "no"; $("wfill").style.width = ok ? "100%" : Math.max(2, Math.min(100, save.best/f.at*100)) + "%"; }
-function browse(d){ audio(); look = (look+d+FITS.length)%FITS.length; if(owns(look)){ save.fit = FITS[look].id; store(); note(660,.08,"triangle",.18); cheer = 1; } else note(300,.08,"triangle",.14); closet(); }
+const isNew = i => save.fresh.includes(FITS[i].id);
+function badge(){ const n = save.fresh.length; $("mb").textContent = n ? n + " NEW" : ""; }
+function wear(i, quiet){ if(save.fit === FITS[i].id && !isNew(i)) return; save.fit = FITS[i].id; save.fresh = save.fresh.filter(id => id !== save.fit); store(); if(quiet) return; cheer = 1; [4,6,8].forEach((n,k) => note(pitch(n),.12,"triangle",.17,0,.05*k)); buzz(20); burst(VW/2, MOUTH-60, 26, [GOLD,CREAM,RED], 1.4); }
+function closet(){
+  const f = FITS[look], ok = owns(look), on = save.fit === f.id, n = save.fresh.length, L = FITS.length;
+  $("wn").textContent = f.n; $("ws").textContent = !ok ? "LOCKED  ·  SCORE " + fmt(f.at) : on ? (n ? "WEARING  ·  TAP TO SEE NEW" : "WEARING") : "TAP TO WEAR";
+  $("wi").className = !ok ? "no" : on ? "on" : "can"; $("wfill").style.width = ok ? "100%" : Math.max(2, Math.min(100, save.best/f.at*100)) + "%";
+  $("wnew").textContent = isNew(look) ? "NEW!" : n ? n + " NEW" : ""; $("wnew").className = isNew(look) ? "hot" : "";
+  let l = false, r = false; save.fresh.forEach(id => { const d = (fitI(id)-look+L)%L; if(d) d <= L/2 ? r = true : l = true; }); $("wl").classList.toggle("dot", l); $("wr").classList.toggle("dot", r); badge();
+}
+function browse(d){ audio(); look = (look+d+FITS.length)%FITS.length; note(owns(look) ? 520 : 300,.07,"triangle",.15); if(isNew(look)){ note(pitch(8),.14,"triangle",.14,0,.05); burst(VW/2, MOUTH-60, 14, [GOLD,CREAM], 1.1); } closet(); }
+function pick(){ audio(); if(!owns(look)) note(160,.12,"square",.1); else if(save.fit !== FITS[look].id) wear(look); else if(save.fresh.length){ const L = FITS.length, j = save.fresh.map(id => (fitI(id)-look+L)%L).sort((a,b) => a-b)[0]; browse(j); return; } closet(); }
 function toggles(){ document.querySelectorAll("[data-t]").forEach(b => { const k = b.dataset.t; const t = (k === "sound" ? "SOUND " : "BUZZ ") + (save[k] ? "ON" : "OFF"); if(b.dataset.i) b.setAttribute("aria-label", t); else b.textContent = t; b.setAttribute("aria-pressed", save[k]); }); }
 
 // ---------------------------------------------------------------- input: one action, answered the instant you press
 const stage = $("stage");
-stage.addEventListener("pointerdown", e => { e.preventDefault(); if(e.pointerType === "mouse" && e.button) return; holding++; press(); });
+stage.addEventListener("pointerdown", e => { e.preventDefault(); if(e.pointerType === "mouse" && e.button) return; holding++; state === "reward" ? rwTap() : press(); });
 for(const ev of ["pointerup","pointercancel"]) addEventListener(ev, () => { holding = 0; });
 const GO = ["Space","Enter","NumpadEnter","ArrowUp"];
 addEventListener("keydown", e => {
   if(e.repeat){ if(GO.includes(e.code) && state === "play") e.preventDefault(); return; }
+  if(state === "reward" && e.code !== "KeyM"){ e.preventDefault(); rwTap(); return; }
   if(e.code === "KeyM"){ save.sound = !save.sound; store(); toggles(); return; }
   if(e.code === "Escape" || e.code === "KeyP"){ state === "play" ? pause() : state === "pause" ? resume() : 0; return; }
   if(state !== "play" && document.activeElement && document.activeElement.tagName === "BUTTON" && document.activeElement !== body) { if(GO.includes(e.code)) return; }
@@ -599,8 +618,63 @@ addEventListener("blur", pause); document.addEventListener("visibilitychange", (
 for(const ev of ["gesturestart","dblclick","contextmenu"]) document.addEventListener(ev, e => e.preventDefault());
 document.addEventListener("touchend", audio, { passive:true });
 const click = (id, f) => { $(id).onclick = e => { e.currentTarget.blur(); f(); }; };
-click("wl", () => browse(-1)); click("wr", () => browse(1)); click("play", begin); click("again", begin); click("menu", title); click("pbtn", pause); click("res", resume); click("rst", begin); click("quit", title);
+click("wl", () => browse(-1)); click("wr", () => browse(1)); click("wi", pick); click("play", begin); click("again", begin); click("menu", title); click("pbtn", pause); click("res", resume); click("rst", begin); click("quit", title);
 document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { audio(); const k = b.dataset.t; save[k] = !save[k]; store(); toggles(); if(k === "buzz") buzz(30); else note(660,.08,"triangle",.18); });
+
+// ---------------------------------------------------------------- reward: a new outfit, served under a silver dome
+// Runs between the final bite and the results. First tap jumps to the reveal, the next one moves on.
+let rw = null;
+const bigDome = () => cached("dome", 360, 440, g => { g.translate(180,420);
+  const d = "M-158-14Q-160-376 0-376Q160-376 158-14z"; shape(g,d,"#b4c4ca",5);
+  inside(g,d,g => { tone(g,"M40-390Q170-330 170 0H70Q110-240 40-390z","#7f929d"); tone(g,"M96-330Q170-240 170 0H128Q140-190 96-330z","#4b5a66"); tone(g,"M-60-372Q-150-290-140-14H-104Q-116-250-22-376z","#dfe8ea"); tone(g,"M-78-330Q-126-250-124-120H-112Q-108-236-60-326z","#ffffff"); tone(g,"M-170-60H170V0H-170z","rgba(29,22,38,.14)"); });
+  lines(g,INK,5,d); shape(g,"M-176-16H176V-4Q176 6 164 6H-164Q-176 6-176-4z","#8fa3ab",5); tone(g,"M-172-13H40V-7H-172z","#dfe8ea");
+  shape(g,"M-16-374H16L11-388H-11z","#8fa3ab",4); shape(g,"M0-416a15 15 0 1 0 .01 0z",GOLD,4.5); tone(g,"M-7-407a5 4 0 1 0 .01 0z","#fff0b8"); });
+const rwOpen = () => rw.i ? .34 : .8, rwLast = () => rw.i === rw.list.length-1, rwEnd = () => rwOpen() + (rwLast() ? 2.1 : .85);
+function reward(list, score, done){
+  if(reduce) list = list.slice(-1);
+  const all = list.length; list = list.slice(-3); rw = { list, more:all-list.length, score, done, i:0, t:reduce ? .8 : 0, age:0, landed:reduce, open:false, x0:R.x, roll:0 }; holding = 0; for(const p of pops) p.l = 0; fall.length = 0; show("reward");
+}
+function rwReveal(){
+  rw.open = true; look = FITS.indexOf(rw.list[rw.i]); cheer = 1; shake = 12; const cy = MOUTH-60;
+  burst(VW/2, cy, 46, [GOLD,CREAM,RED,"#ff8fa3","#6fd0c8"], 1.9); hiss(.35,.25,2600); [0,2,4,7].forEach((n,k) => note(pitch(n+4),.32,"triangle",.17,0,.06*k)); if(rwLast()){ [5,7,9].forEach(n => note(pitch(n),.75,"triangle",.09,0,.3)); buzz([30,40,30,40,140]); } else buzz(40);
+}
+function rwStep(dt){
+  const w = rw; w.t += dt; w.age += dt; const land = w.i ? .16 : .26;
+  if(!w.landed && w.t >= land){ w.landed = true; shake = 16; note(523,.5,"triangle",.24,505); note(1318,.4,"sine",.14,1290); note(80,.16,"square",.2,45); buzz(45); burst(VW/2, TABLE-8, 18, [CREAM,"#dfe8ea"], 1.2); }
+  if(w.landed && !w.open){ if((w.roll -= dt) <= 0){ w.roll = .055; hiss(.045,.05+.16*w.t,900+w.t*900); } if(w.t >= rwOpen()) rwReveal(); }
+  if(w.open && w.t < rwOpen()+.9) cheer = Math.max(cheer, Math.abs(Math.sin((w.t-rwOpen())*7)));
+  if(w.t >= rwEnd()){ if(rwLast()) rwDone(); else { w.i++; w.t = 0; w.landed = w.open = false; } }
+}
+function rwTap(){
+  if(!rw || rw.age < .35) return;                              // ignore leftover mashing from the run itself
+  if(!(rwLast() && rw.open)){ rw.i = rw.list.length-1; rw.landed = true; rw.t = rwOpen(); rwReveal(); }
+  else if(rw.t > rwOpen()+.3) rwDone();
+}
+function rwDone(){ const d = rw.done; rw = null; look = fitI(save.fit); d(); }
+function rwRays(){                                              // golden sunburst behind him
+  const a = rw.open ? Math.min(1,(rw.t-rwOpen())/.18) : 0; if(a <= 0) return; const cx = VW/2, cy = MOUTH-40, r = 330*(1-Math.pow(1-a,3)), o = reduce ? 0 : T*.35;
+  ctx.save(); ctx.beginPath(); ctx.rect(-50,-50,VW+100,TABLE+44); ctx.clip(); ctx.fillStyle = "#e79a1f"; ctx.beginPath(); ctx.arc(cx,cy,r*.62,0,7); ctx.fill(); ctx.fillStyle = GOLD; ctx.beginPath();
+  for(let i=0;i<14;i++){ const b = o+i*Math.PI/7; ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(b)*r, cy+Math.sin(b)*r); ctx.lineTo(cx+Math.cos(b+.23)*r, cy+Math.sin(b+.23)*r); } ctx.fill(); ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(cx,cy,r*.4,0,7); ctx.fill(); ctx.restore();
+}
+function rwText(s, x, y, size, col){ ctx.font = size+"px Lilita,sans-serif"; ctx.lineJoin = "round"; ctx.lineWidth = size*.26; ctx.strokeStyle = INK; ctx.strokeText(s,x,y); ctx.fillStyle = col; ctx.fillText(s,x,y); }
+function rwDraw(){                                              // dome and lettering, in front of him
+  const w = rw, cx = VW/2, op = rwOpen(), land = w.i ? .16 : .26, f = FITS.indexOf(w.list[w.i]); let y = 0, r = 0, x = 0, on = true;
+  if(w.t < land){ const k = w.t/land; y = -(1-k*k)*(TABLE+60); }
+  else if(w.t < op){ const k = (w.t-land)/(op-land), hit = Math.max(0,1-(w.t-land)/.12); y = -Math.abs(Math.sin(w.t*38))*7*k+hit*5; r = Math.sin(w.t*52)*.022*k; }
+  else { const k = (w.t-op)/.3; on = k < 1; y = -k*k*(TABLE+90)-k*40; r = k*.5; x = k*70; }
+  if(on && !reduce){ ctx.save(); ctx.translate(cx+x, TABLE+4+y); ctx.rotate(r); ctx.drawImage(bigDome(), -180, -420, 360, 440); ctx.restore(); }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const a = Math.min(1, w.age/.2); ctx.globalAlpha = a; rwText("NEW HIGH SCORE", cx, 34, 21, CREAM); rwText(fmt(w.score), cx, 72, 46, GOLD); ctx.globalAlpha = 1;
+  const cy = TABLE+78; ctx.save(); ctx.translate(cx,cy);
+  if(!w.open){ ctx.globalAlpha = a; ctx.fillStyle = INK; rbox(-104,-22,208,44,12); rwText("YOUR REWARD…", 0, 1, 23, CREAM); }
+  else { const k = Math.min(1,(w.t-op)/.2), s = 1+Math.pow(1-k,2)*1.1; ctx.scale(s,s); ctx.rotate(-.045); ctx.globalAlpha = k; const n = FITS[f].n; ctx.font = "52px Lilita,sans-serif"; const bw = Math.max(230, Math.min(372, ctx.measureText(n).width+50));
+    ctx.fillStyle = INK; rbox(-bw/2,-47,bw,98,16); ctx.font = "18px Lilita,sans-serif"; ctx.fillStyle = CREAM; ctx.fillText("NEW OUTFIT UNLOCKED",0,-27); ctx.font = "52px Lilita,sans-serif"; ctx.fillStyle = GOLD; ctx.fillText(n,0,16); }
+  ctx.restore(); ctx.globalAlpha = 1;
+  if(rwLast() && w.open && w.more) rwText("+" + w.more + " MORE IN THE MENU", cx, cy+72, 19, CREAM);
+  ctx.globalAlpha = .75+.25*Math.sin(T*5); rwText(rwLast() && w.open ? "TAP TO CONTINUE" : "TAP TO SKIP", cx, VH-26, 17, CREAM); ctx.globalAlpha = 1;
+}
+function rbox(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); ctx.fill(); }
+
 
 // ---------------------------------------------------------------- drawing
 function foodAt(t){ const y0 = PLATE-14, y1 = AIM, e = t*(1.25-.25*t); return { y:y0+(y1-y0)*e, s:1-.38*t }; }
@@ -627,10 +701,12 @@ function draw(dt){
   ctx.setTransform(k,0,0,k,(Math.random()-.5)*sh*k,(Math.random()-.5)*sh*k);
   let x, w = 40, tilt, rage = false; const al = acc/STEP, live = (state === "play" || state === "pause") && R;
   if(live){ x = R.px + (R.x-R.px)*al; w = R.w; rage = R.rage > 0; tilt = Math.max(-.12, Math.min(.12, (R.x-R.px)/STEP*.0003)) + R.lean*.09; if(hurt > 0) tilt += Math.sin(T*50)*.05; }
+  else if(rw){ x = rw.i || rw.open ? 0 : rw.x0*Math.max(0,1-rw.t/.24); tilt = rw.open ? Math.sin(T*6)*.05 : 0; }
   else { x = Math.sin(T*1.1)*(state === "over" ? 0 : 12); tilt = Math.sin(T*1.7)*.035; }
   animMouth(dt, rage ? "b" : "a", live, live ? (R.x-R.px)/STEP : Math.cos(T*1.1)*60);
   // the lane: food always flies straight up this line into the ring
   if(live && R && !rage){ for(let y=PLATE-58;y>TABLE+8;y-=19){ ctx.fillStyle = INK; ctx.fillRect(cx-6,y-8,12,15); ctx.fillStyle = GOLD; ctx.fillRect(cx-3,y-5,6,9); } }
+  if(rw) rwRays();
   man(x, tilt, rage);
   if(live && R){
     if(!rage && !(R.food.length && R.food[0].t > .45)){ const y1 = AIM; ctx.lineWidth = 4.6; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(cx,y1,9,0,7); ctx.stroke(); ctx.lineWidth = 2.2; ctx.strokeStyle = Math.abs(x) <= Math.max(10,w*.32) && !R.shut ? GOLD : "#fff"; ctx.beginPath(); ctx.arc(cx,y1,9,0,7); ctx.stroke(); }
@@ -641,6 +717,7 @@ function draw(dt){
   } else if(state === "title") food(Math.floor(T/1.6)%FOOD.length, false, cx, PLATE-14, 1, 0);
   for(let j=fall.length-1;j>=0;j--){ const f = fall[j]; f.vy += 1100*dt; f.x += f.vx*dt; f.y += f.vy*dt; f.r += dt*9*Math.sign(f.vx); food(f.i,false,f.x,f.y,f.s,f.r); if(f.y > VH+60) fall.splice(j,1); }
   for(const p of parts) if(p.l > 0){ p.l -= dt*1.5; p.vy += 900*dt; p.x += p.vx*dt; p.y += p.vy*dt; const s = p.s*Math.max(0,Math.min(1,p.l*2)); ctx.fillStyle = p.c; ctx.fillRect(p.x-s/2,p.y-s/2,s,s); }
+  if(rw) rwDraw();
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
   for(const p of pops) if(p.l > 0){ p.l -= dt; const a = 1-p.l/p.m, s = a < .12 ? .5+a/.12*.65 : a < .2 ? 1.15-(a-.12)/.08*.15 : 1; ctx.globalAlpha = Math.max(0, Math.min(1, p.l/p.m*3)); ctx.font = p.s*s + "px Lilita,sans-serif"; ctx.lineWidth = p.s*.26; ctx.strokeStyle = INK; const y = p.y-a*26; ctx.strokeText(p.t,p.x,y); ctx.fillStyle = p.c; ctx.fillText(p.t,p.x,y); }
   if(count > 0){ ctx.globalAlpha = 1; ctx.font = "90px Lilita,sans-serif"; ctx.lineWidth = 20; ctx.strokeStyle = INK; const t = String(Math.ceil(count/.4)); ctx.strokeText(t,cx,VH*.5); ctx.fillStyle = GOLD; ctx.fillText(t,cx,VH*.5); }
@@ -656,7 +733,7 @@ function perf(d){
 }
 function frame(now){
   requestAnimationFrame(frame); const raw = now-last, dt = Math.min(.1, raw/1000); last = now; if(state === "pause") return;
-  T += dt; perf(raw);
+  T += dt; perf(raw); if(rw) rwStep(dt);
   if(state === "play"){
     if(count > 0) count -= dt;
     else {

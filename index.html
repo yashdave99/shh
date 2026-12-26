@@ -373,28 +373,29 @@ function pix(f){
   if(srcPix[f]) return srcPix[f]; const F = FACES[f], c = document.createElement("canvas"); c.width = F.w; c.height = F.h; const g = c.getContext("2d"); g.drawImage(faceImg[f],0,0);
   const d = new Uint32Array(g.getImageData(0,0,F.w,F.h).data.buffer); let x0 = F.w, x1 = 0;
   for(let y=F.my-MT;y<F.h;y++) for(let x=0;x<F.w;x++) if(d[y*F.w+x]>>>24){ if(x<x0) x0 = x; if(x>x1) x1 = x; }
-  return srcPix[f] = { d, x0:Math.max(0,x0-16), x1:Math.min(F.w,x1+17) };
+  return srcPix[f] = { d, x0:Math.max(0,x0-34), x1:Math.min(F.w,x1+35) };
 }
 const drop = (f, o) => o*(f === "b" ? 126 : 98);           // how far the jaw falls, in face pixels
-// upper and lower edge of the opening at horizontal position u = -1..1
-const edgeT = (G, u, sm) => { const p = Math.pow(Math.abs(u), 2.5); return -.1*G + .47*G*p - sm*10*p; };
-const edgeB = (G, u, sm) => { const p = Math.pow(Math.abs(u), 2.5); return .93*G - .56*G*p - sm*10*p; };
+// upper and lower edge of the opening at horizontal position u = -1..1: a big D-shaped cartoon grin
+const corner = (G, sm) => .02*G - sm*8;
+const edgeT = (G, u, sm) => .06*G + (corner(G,sm)-.06*G)*u*u;
+const edgeB = (G, u, sm) => edgeT(G,u,sm) + .88*G*Math.sqrt(Math.max(0, 1-Math.pow(Math.min(1,Math.abs(u)),2.6)));
 function jawFrame(f, o, w, sm, puff, side){
   const qo = Math.max(0, Math.round(o*QO)), qw = Math.round(w/3)*3, qs = Math.round(sm*2)/2, qp = Math.round(puff*3)/3, qd = Math.round(side), key = f+qo+"|"+qw+"|"+qs+"|"+qp+"|"+qd;
   let r = jawCache.get(key); if(r){ jawCache.delete(key); jawCache.set(key, r); return r; }
   const F = FACES[f], S0 = pix(f), src = S0.d, FW = F.w, B = F.h-F.my, G = drop(f, qo/QO), lh = LIPS[f], cw = S0.x1-S0.x0, ch = Math.ceil(MT+B+G+4), mx = F.mx, EL = mx-F.l-4, ER = F.r-mx-4;
   let c = jawCache.size >= 56 ? (() => { const k = jawCache.keys().next().value, v = jawCache.get(k); jawCache.delete(k); return v.c; })() : document.createElement("canvas");
-  c.width = cw; c.height = ch; const g = c.getContext("2d"), im = g.createImageData(cw, ch), out = new Uint32Array(im.data.buffer), D = .95*G;
+  c.width = cw; c.height = ch; const g = c.getContext("2d"), im = g.createImageData(cw, ch), out = new Uint32Array(im.data.buffer), D = .95*G, bend = 1-.3*Math.min(1,qo/QO*2.2), cn = corner(G,qs);
   for(let i=0;i<cw;i++){
     const X = i+S0.x0-mx, ax = Math.abs(X), E = X < 0 ? EL : ER, inside = ax < qw, u = X/qw;
-    const yT = inside ? edgeT(G,u,qs) : .37*G - qs*10*Math.max(0, 1-(ax-qw)/55), yB = inside ? edgeB(G,u,qs) : yT;
+    const oq = Math.min(1,Math.max(0,(ax-qw)/44)), oe = oq*oq*(3-2*oq), pw = bend+(1-bend)*oe, yT = inside ? edgeT(G,u,qs) : cn+(.42*G-cn)*oe, yB = inside ? edgeB(G,u,qs) : yT;
     const wx = inside ? X*lh/qw : ax < E ? Math.sign(X)*(lh+(ax-qw)*(E-lh)/(E-qw)) : X;
     for(let j=0;j<ch;j++){
       const Y = j-MT; let sy, a = 1, v;
-      if(Y < yT){ sy = (Y+MT)/(MT+yT)*MT-MT; const k = Math.min(1,-sy/40); v = 1-k*k*(3-2*k); if(inside && yB-yT > 1) a = Math.min(1, yT-Y); }
-      else if(Y >= yB){ sy = (Y-yB)/(B+D-yB)*B; if(sy >= B-1) break; const k = Math.min(1,sy/64); v = 1-k*k*(3-2*k); if(inside && yB-yT > 1) a = Math.min(1, Y-yB+.001); }
+      if(Y < yT){ sy = -MT*Math.pow(1-(Y+MT)/(MT+yT), pw); const k = Math.min(1,-sy/40); v = 1-k*k*(3-2*k); if(inside && yB-yT > 1) a = Math.min(1, yT-Y); }
+      else if(Y >= yB){ sy = B*Math.pow((Y-yB)/(B+D-yB), pw); if(sy >= B-1) break; v = 1-Math.min(1,sy/(B*.96)); if(inside && yB-yT > 1) a = Math.min(1, Y-yB+.001); }
       else continue;
-      let sx = X+(wx-X)*v; const bell = Math.exp(-((sy-6)*(sy-6))/2400); sx /= 1+qp*.13*bell*Math.min(1,ax/45); if(sy > 0) sx -= qd*5*Math.min(1,sy/30);
+      let sx = X+(wx-X)*v; const bell = Math.exp(-((sy-6)*(sy-6))/3000); if(qp){ const lop = qd ? (Math.sign(X) === qd ? 1.25 : .2) : 1; sx /= 1+qp*.27*lop*bell*Math.min(1,ax/50); }
       const fx = sx+mx, fy = sy+F.my, x0 = fx|0, y0 = fy|0; if(x0 < 0 || x0 >= FW-1 || y0 >= F.h-1) continue;
       const p = y0*FW+x0, A = src[p], Bb = src[p+1], C = src[p+FW], Dd = src[p+FW+1]; let px;
       if(A === Bb && A === C && A === Dd) px = A;           // flat poster colour: nothing to blend
@@ -404,52 +405,70 @@ function jawFrame(f, o, w, sm, puff, side){
   }
   g.putImageData(im,0,0); r = { c, x:S0.x0, G, w:qw, sm:qs }; jawCache.set(key, r); return r;
 }
-// Springs drive the pose. The rules decide whether he is open or shut; this only decides how that looks.
-const M = { o:.5, vo:0, w:41, vw:0, sm:0, vs:0, puff:0, tx:0, vt:0, clench:0, bt:9, side:0, eatX:0 };
+// Springs drive the pose. The rules decide whether he is open or shut; this only decides how silly that looks.
+const M = { o:.5, vo:0, w:41, vw:0, sm:0, vs:0, puff:0, tx:0, vt:0, out:0, vu:0, bt:9, side:0, lick:-1, eatX:0 };
 function spring(k, v, to, om, z, dt){ M[v] += ((to-M[k])*om*om - 2*z*om*M[v])*dt; M[k] += M[v]*dt; }
 function animMouth(dt, f, live, vx){
-  M.bt += dt; const rage = f === "b", lh = LIPS[f], wide = R && live ? R.w*.72/.45 : 62; let o, w = Math.min(wide, rage ? 82 : 66), sm = .3, puff = 0, side = 0, cl = 0;
+  M.bt += dt; const rage = f === "b"; let o, w = Math.min(live && R ? R.w*.76/.45 : 67, rage ? 82 : 70), sm = .8, puff = 0, side = 0, out = .12, sway = -vx*.09; M.lick = -1;
   if(live && R){
-    const inc = R.food.length ? R.food[0].t : 0; o = R.jaw*(1+.03*Math.sin(T*5)); sm = R.hunger < 28 ? -.8 : .3;
-    if(R.tell) o += .06*Math.sin(T*70);                                   // lips tremble just before he shuts
-    if(rage) o = M.bt < .05 ? .5 : 1.06;
-    else if(hurt > .12 && inc < .5){ o = .42; w = 60; sm = -1; cl = 1; }    // teeth-clenched wince
-    else if(inc > .35 && !R.shut) { o *= 1.1; w += 3; }                      // reaches for the bite
-    else if(M.bt < .07) o = 1.05;
-    else if(M.bt < .14){ o = 0; puff = 1; }
-    else if(M.bt < .42){ const k = (M.bt-.14)/.28; o = .1+.12*Math.max(0,Math.sin(k*12.5)); puff = 1-k*.8; side = Math.sin(k*12.5+1)*1.2; sm = cheer > 0 || M.happy ? 1 : .5; }
-  } else if(state === "over"){ o = 0; sm = -1; }
-  else { const k = (T*.55)%1; o = k < .5 ? .9+.06*Math.sin(T*6) : k < .56 ? 0 : k < .9 ? .1+.13*Math.max(0,Math.sin((k-.56)*70)) : .5; puff = k > .5 && k < .9 ? .8 : 0; side = k > .56 && k < .9 ? Math.sin(k*70) : 0; sm = .7; }
-  const n = Math.max(1, Math.ceil(dt/.009)), h = dt/n;
-  for(let i=0;i<n;i++){ spring("o","vo",o,rage ? 60 : 46,.5,h); spring("w","vw",w,30,.62,h); spring("sm","vs",sm,20,.8,h); spring("tx","vt",Math.max(-16,Math.min(16,-vx*.07)),16,.3,h); }
-  M.puff += (puff-M.puff)*Math.min(1,dt*22); M.clench += (cl-M.clench)*Math.min(1,dt*26); M.side = side;
-  if(M.o < 0){ M.o = 0; if(M.vo < 0) M.vo *= -.25; } if(M.o > 1.16) M.o = 1.16;
+    const inc = R.food.length ? R.food[0].t : 0, hungry = R.hunger < 28; o = R.jaw*(1+.03*Math.sin(T*5));
+    if(hungry){ out = .7+.22*Math.sin(T*19); o *= .94+.06*Math.sin(T*19); }                  // pants like a dog when he is starving
+    if(R.tell) o += .07*Math.sin(T*70);                                                       // wobbles just before he shuts
+    if(rage){ o = M.bt < .05 ? .55 : 1.06; out = .75; sway = Math.sin(T*24)*26; }             // tongue flapping in the wind
+    else if(R.shut){ o = 0; w = 24; puff = 1; sm = -.5; out = 0; }                            // toddler refusing his greens
+    else if(hurt > .1 && inc < .5){ o = .3; w = 46; sm = -1; out = .95; sway = 24+Math.sin(T*34)*7; }   // bleh
+    else if(inc > .3){ o *= 1.12; w += 3; out = .85; sway = 0; }                              // rolls the tongue out to meet it
+    else if(M.bt < .06){ o = 1.05; out = .2; }
+    else if(M.bt < .12){ o = 0; w = 30; puff = 1; out = 0; }
+    else if(M.bt < .36){ const k = (M.bt-.12)/.24; o = .02; w = 34; puff = 1; side = k < .34 ? -1 : k < .67 ? 1 : -1; out = 0; sm = .6; }   // food sloshes cheek to cheek
+    else if(M.bt < .62 && M.happy){ o *= .62; out = 0; M.lick = (M.bt-.36)/.26; }             // licks his lips
+  } else if(state === "over"){ o = .16; w = 38; sm = -1; out = .55; sway = 12; }
+  else { const k = (T*.42)%1; if(k < .5){ o = .92+.05*Math.sin(T*6); out = .55+.3*Math.sin(T*7); sway = Math.sin(T*3.5)*20; } else if(k < .74){ o = .02; w = 34; puff = 1; side = Math.floor((k-.5)*25)%2 ? 1 : -1; out = 0; } else if(k < .9){ o = .55; out = 0; M.lick = (k-.74)/.16; } else { o = .9; out = .2; } }
+  const n = Math.max(1, Math.ceil(dt/.008)), h = dt/n;
+  for(let i=0;i<n;i++){ spring("o","vo",o,rage ? 62 : 46,.36,h); spring("w","vw",w,34,.45,h); spring("sm","vs",sm,20,.6,h); spring("tx","vt",Math.max(-30,Math.min(30,sway)),17,.24,h); spring("out","vu",out,30,.42,h); }
+  M.puff += (puff-M.puff)*Math.min(1,dt*26); M.side = side;
+  if(M.o < 0){ M.o = 0; if(M.vo < 0) M.vo *= -.2; } if(M.o > 1.2) M.o = 1.2; if(M.w < 22) M.w = 22;
 }
-const TOOTH = [-1,-.8,-.58,-.35,-.12,.12,.35,.58,.8,1];
-function teeth(G, w, sm, up, h){                              // one row on a dental arch, lit from the left like the face
-  const top = u => up ? edgeT(G,u*.94,sm)-4 : edgeB(G,u*.94,sm)+4, s = up ? 1 : -1;
-  for(let i=0;i<9;i++){ const a = TOOTH[i], b = TOOTH[i+1], m = (a+b)/2, hh = (h+4)*(1-.42*m*m)*s*(i&1 ? .94 : 1), x0 = a*w*.95, x1 = b*w*.95, y0 = top(a), y1 = top(b), r = Math.min(5, Math.abs(hh)*.4)*s;
-    ctx.fillStyle = Math.abs(m) > .66 ? "#c9a883" : m > .4 ? "#e8d0a8" : m < -.5 ? "#f1dfbd" : CREAM;
-    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x0+.4,y0+hh-r); ctx.quadraticCurveTo(x0+1,y0+hh,x0+5,y0+hh); ctx.lineTo(x1-5,y1+hh); ctx.quadraticCurveTo(x1-1,y1+hh,x1-.4,y1+hh-r); ctx.lineTo(x1,y1); ctx.closePath(); ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = "#5a2430"; ctx.stroke(); }
+const TONGUE = ["#d9534f","#ff8178","#ffb3a6"];
+function tongue(G, w){                                        // one big floppy slab, pinned at the back of the mouth
+  const out = Math.max(0, M.out), tw = Math.min(w*.56, 40), y0 = .5*G, y1 = .9*G+out*62, tip = M.tx*(.25+out), mid = M.tx*.35, r = tw*(1-.08*out);
+  const p = new Path2D(); p.moveTo(-tw*.86,y0+13); p.quadraticCurveTo(-tw*.75,y0-3,-tw*.28,y0+1); p.quadraticCurveTo(0,y0+7,tw*.28,y0+1); p.quadraticCurveTo(tw*.75,y0-3,tw*.86,y0+13);
+  p.bezierCurveTo(tw+mid*.5,(y0+y1)/2, r+tip,y1-r*.9, r*.86+tip,y1-r*.35); p.quadraticCurveTo(r*.6+tip,y1+r*.32,tip,y1+r*.32); p.quadraticCurveTo(-r*.6+tip,y1+r*.32,-r*.86+tip,y1-r*.35); p.bezierCurveTo(-r+tip,y1-r*.9,-tw+mid*.5,(y0+y1)/2,-tw*.86,y0+13); p.closePath();
+  ctx.fillStyle = TONGUE[1]; ctx.fill(p); ctx.save(); ctx.clip(p);
+  ctx.strokeStyle = TONGUE[0]; ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(tw*.98,y0); ctx.bezierCurveTo(tw*1.1+mid*.5,(y0+y1)/2,r*1.1+tip,y1-r*.8,r*.8+tip,y1+r*.3); ctx.stroke();
+  ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(0,y0+15); ctx.quadraticCurveTo(mid,(y0+y1)/2,tip*.92,y1-r*.35); ctx.stroke();
+  ctx.fillStyle = TONGUE[2]; ctx.beginPath(); ctx.ellipse(-r*.5+tip,y1-r*.3,r*.17,r*.3,.25,0,7); ctx.fill(); ctx.restore();
+  ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.lineJoin = "round"; ctx.stroke(p);
+}
+function goofyTeeth(G, w, sm){                                // a stubby row, two proud buck teeth and one gold one
+  const Y = x => edgeT(G,x/w,sm)-3, h = Math.min(17,G*.2), n = 12, e = w*.8; ctx.lineJoin = "round"; ctx.strokeStyle = INK;
+  ctx.beginPath(); for(let i=-n;i<=n;i++) ctx.lineTo(i/n*e,Y(i/n*e)); for(let i=n;i>=-n;i--){ const u = i/n; ctx.lineTo(u*e, Y(u*e)+h*Math.sqrt(1-.75*Math.pow(Math.abs(u),4))); } ctx.closePath(); ctx.fillStyle = "#f3e3c3"; ctx.fill();
+  ctx.save(); ctx.clip(); ctx.fillStyle = GOLD; ctx.fillRect(w*.37,-60,w*.23,200); ctx.restore(); ctx.lineWidth = 4; ctx.stroke();
+  ctx.lineWidth = 2.6; ctx.beginPath(); for(const x of [-.6,-.37,.37,.6]){ ctx.moveTo(x*w,Y(x*w)); ctx.lineTo(x*w,Y(x*w)+h-1); } ctx.stroke();
+  const bw = w*.3, bh = Math.min(38,G*.4), r = bw*.34;
+  for(const s of [-1,1]){ const x = s < 0 ? -bw-2.5 : 2.5, y = Y(0); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+bw,y); ctx.lineTo(x+bw+.8,y+bh-r); ctx.quadraticCurveTo(x+bw,y+bh,x+bw-r,y+bh); ctx.lineTo(x+r,y+bh); ctx.quadraticCurveTo(x,y+bh,x-.8,y+bh-r); ctx.closePath(); ctx.fillStyle = "#fffaf0"; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = "#ecd8b4"; ctx.fillRect(x+bw*.76,y,bw,bh); ctx.fillRect(x-2,y,bw+4,8); ctx.restore(); ctx.lineWidth = 4; ctx.stroke(); }
 }
 function drawJaw(f, L, k){                                    // origin = centre of his lips, units = game units
-  const F = FACES[f], J = jawFrame(f, M.o, LIPS[f]+(M.w-LIPS[f])*Math.min(1, M.o*1.7), M.sm, M.puff, M.side), G = J.G, w = J.w, sm = J.sm;
-  ctx.save(); ctx.scale(k,k); const E = eat > 0 ? 1-eat/.13 : 2;
-  if(G > 3){
-    ctx.save(); ctx.beginPath(); for(let i=-10;i<=10;i++) ctx.lineTo(i/10*(w+1), edgeT(G,i/10,sm)-2); for(let i=10;i>=-10;i--) ctx.lineTo(i/10*(w+1), edgeB(G,i/10,sm)+2); ctx.closePath();
-    ctx.fillStyle = "#84182a"; ctx.fill(); ctx.clip(); const cy = .4*G;
-    ctx.fillStyle = "#4f0d20"; ctx.beginPath(); ctx.ellipse(0,cy,w*.68,G*.4,0,0,7); ctx.fill(); ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(M.tx*.3,cy-G*.03,w*.42,G*.29,0,0,7); ctx.fill();
-    if(G > 72){ const s = Math.sin(T*9)*2.5+M.tx*.5; ctx.fillStyle = "#b8323a"; ctx.beginPath(); ctx.moveTo(-9,cy-G*.36); ctx.quadraticCurveTo(-5+s*.4,cy-G*.2,-5+s,cy-G*.1); ctx.arc(s,cy-G*.09,5.5,3,.1,true); ctx.quadraticCurveTo(5+s*.4,cy-G*.2,9,cy-G*.36); ctx.fill(); }
-    // tongue: rides the jaw, lags behind when he moves, lifts to meet the food
-    const inc = R && R.food.length ? R.food[0].t : 0, ty = .98*G-inc*G*.07+Math.sin(T*4)*1.5, tw = w*.66, th = G*.37; ctx.save(); ctx.translate(M.tx*.55,ty);
-    ctx.fillStyle = "#a92330"; ctx.beginPath(); ctx.ellipse(0,0,tw,th,0,0,7); ctx.fill(); ctx.fillStyle = "#d8453d"; ctx.beginPath(); ctx.ellipse(-3,3,tw*.9,th*.92,0,0,7); ctx.fill(); ctx.fillStyle = "#f0796a"; ctx.beginPath(); ctx.ellipse(-tw*.3,-th*.44,tw*.36,th*.2,-.28,0,7); ctx.fill();
-    ctx.strokeStyle = "#a92330"; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(1,-th*.62); ctx.quadraticCurveTo(-2,-th*.2,0,th*.3); ctx.stroke(); ctx.restore();
-    if(E >= .4 && E <= 1) food(eatI, eatG, 0, cy, (1.05-E*.75)/k*.55, E*7);
-    const c = M.clench, hT = Math.min(21,G*.25)*(1-c)+G*.56*c, hB = Math.min(14,G*.15)*(1-c)+G*.5*c; teeth(G,w,sm,false,hB); teeth(G,w,sm,true,hT);
-    ctx.beginPath(); for(let i=-10;i<=10;i++) ctx.lineTo(i/10*w, edgeT(G,i/10,sm)); ctx.strokeStyle = "rgba(29,22,38,.55)"; ctx.lineWidth = 9; ctx.stroke();   // shadow cast by the upper lip
-    ctx.restore();
+  const F = FACES[f], op = Math.min(1, M.o*1.7), J = jawFrame(f, M.o, LIPS[f]+(M.w-LIPS[f])*(M.w < LIPS[f] ? 1 : op), M.sm, M.puff, M.side), G = J.G, w = J.w, sm = J.sm, E = eat > 0 ? 1-eat/.13 : 2;
+  const U = i => Math.sin(i/12*Math.PI/2), hole = d => { ctx.beginPath(); for(let i=-12;i<=12;i++) ctx.lineTo(U(i)*(w+d), edgeT(G,U(i),sm)-d); for(let i=12;i>=-12;i--) ctx.lineTo(U(i)*(w+d), edgeB(G,U(i),sm)+d); ctx.closePath(); };
+  ctx.save(); ctx.scale(k,k); const open = G > .5, lolls = G > 12 && M.out > .22;
+  if(open){
+    ctx.save(); hole(2); ctx.fillStyle = "#a3263a"; ctx.fill(); ctx.clip(); ctx.fillStyle = "#6f1529"; ctx.beginPath(); ctx.ellipse(M.tx*.15,.3*G,w*.66,G*.34,0,0,7); ctx.fill();
+    if(!lolls && G > 12) tongue(G,w);
+    if(E >= .4 && E <= 1) food(eatI, eatG, 0, .42*G, (1.05-E*.75)/k*.55, E*7);
+    if(G > 20) goofyTeeth(G,w,sm); ctx.restore();
   }
   ctx.drawImage(J.c, J.x-F.mx, -MT);
+  if(open){
+    hole(0); ctx.lineWidth = Math.min(6,1.5+G*.3); ctx.strokeStyle = INK; ctx.lineJoin = "round"; ctx.stroke();
+    if(G > 40){ ctx.lineCap = "round"; ctx.lineWidth = 5; for(const s of [-1,1]){ const c = corner(G,sm); ctx.beginPath(); ctx.moveTo(s*(w+7),c-9); ctx.quadraticCurveTo(s*(w+15),c+1,s*(w+9),c+12); ctx.stroke(); } }   // smile creases
+    if(lolls){ ctx.save(); ctx.beginPath(); ctx.rect(-200,.45*G,400,400); ctx.clip(); tongue(G,w); ctx.restore(); if(G > 20){ ctx.save(); hole(0); ctx.clip(); goofyTeeth(G,w,sm); ctx.restore(); } }
+    if(cheer > .05 && G > 40){ ctx.save(); ctx.globalAlpha = Math.min(1,cheer*2); ctx.translate(w*.48,edgeT(G,.48,sm)+6); ctx.rotate(T*3); ctx.fillStyle = "#fff"; ctx.beginPath(); for(let i=0;i<8;i++){ const a = i*Math.PI/4, r = i&1 ? 4 : 19; ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r); } ctx.fill(); ctx.restore(); }   // ting!
+  }
+  if(M.lick >= 0){                                            // tip of the tongue sweeps along the top lip
+    const q = M.lick, u = -.72+1.44*q, x = u*w, y = edgeT(G,u,sm)-1, up = 21*Math.sin(Math.PI*Math.min(1,q*1.02)); ctx.save(); ctx.translate(x,y); ctx.rotate(u*.35);
+    const p = new Path2D(`M-17 7Q-19 ${-up} 0 ${-up-4}Q19 ${-up} 17 7z`); ctx.fillStyle = TONGUE[1]; ctx.fill(p); ctx.fillStyle = TONGUE[2]; ctx.beginPath(); ctx.ellipse(-6,-up*.45,3.5,5.5,.3,0,7); ctx.fill(); ctx.lineWidth = 5; ctx.lineJoin = "round"; ctx.strokeStyle = INK; ctx.stroke(p); ctx.restore();
+  }
   if(E < .4){ const e = E/.4; food(eatI, eatG, M.eatX/k*(1-e), (.4*G)*e+(AIM-MOUTH)/k*(1-e), (.62-.2*e)/k, 5+e); }
   ctx.restore();
 }
@@ -527,7 +546,7 @@ function events(){
       if(c.chomp) save.seen.chomp = 1; if(c.tray) save.seen.tray = 1; if(c.move === "hop") save.seen.hop = 1;
       if(!R.rage) banner("COURSE " + (e.n+1), e.name, tip); [0,2,4,5].forEach((i,k) => note(pitch(i+3),.14,"triangle",.16,0,.07*k)); }
     else if(e.k === "rage"){ body.classList.add("rage"); banner("FEEDING FRENZY", "MASH IT!"); note(90,.6,"sawtooth",.22,340); hiss(.5,.3,1400); buzz([40,30,40,30,90]); shake = 14; burst(cx,my,50,[RED,GOLD,CREAM],1.8); for(const p of pops) p.l = Math.min(p.l,.1); }
-    else if(e.k === "rageEnd"){ body.classList.remove("rage"); pop(e.n + " BITES!", cx, MOUTH-178, 44, GOLD, 1.2); note(520,.3,"triangle",.2,260); }
+    else if(e.k === "rageEnd"){ body.classList.remove("rage"); pop(e.n + " BITES!", cx, MOUTH-178, 44, GOLD, 1.2); setTimeout(() => { if(state !== "play") return; pop("BUUURP!", VW/2+R.x, MOUTH-60, 40, "#c8e86a", 1); note(120,.55,"sawtooth",.2,62); note(97,.5,"square",.09,55,.04); shake = 6; M.bt = 9; M.vo += 14; }, 420); }
     else if(e.k === "over") finish();
   }
   R.ev.length = 0;
@@ -614,7 +633,7 @@ function draw(dt){
   if(live && R && !rage){ for(let y=PLATE-58;y>TABLE+8;y-=19){ ctx.fillStyle = INK; ctx.fillRect(cx-6,y-8,12,15); ctx.fillStyle = GOLD; ctx.fillRect(cx-3,y-5,6,9); } }
   man(x, tilt, rage);
   if(live && R){
-    if(!rage){ const y1 = AIM; ctx.lineWidth = 4.6; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(cx,y1,9,0,7); ctx.stroke(); ctx.lineWidth = 2.2; ctx.strokeStyle = Math.abs(x) <= Math.max(10,w*.32) && !R.shut ? GOLD : "#fff"; ctx.beginPath(); ctx.arc(cx,y1,9,0,7); ctx.stroke(); }
+    if(!rage && !(R.food.length && R.food[0].t > .45)){ const y1 = AIM; ctx.lineWidth = 4.6; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(cx,y1,9,0,7); ctx.stroke(); ctx.lineWidth = 2.2; ctx.strokeStyle = Math.abs(x) <= Math.max(10,w*.32) && !R.shut ? GOLD : "#fff"; ctx.beginPath(); ctx.arc(cx,y1,9,0,7); ctx.stroke(); }
     if(ring > 0){ ctx.globalAlpha = ring; ctx.lineWidth = 7*ring; ctx.strokeStyle = GOLD; ctx.beginPath(); ctx.arc(cx,AIM,14+(1-ring)*95,0,7); ctx.stroke(); ctx.globalAlpha = 1; }
     if(R.tray !== null){ const o = foodAt(.5); ctx.drawImage(domeSpr, cx+R.tray-55, o.y-50, 110, 90); }
     for(const f of R.food){ const t = Math.min(1, f.t+acc/FL), o = foodAt(t); food(f.i%FOOD.length, f.gold, cx, o.y, o.s, t*5); }

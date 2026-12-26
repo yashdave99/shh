@@ -376,7 +376,7 @@ const hatOf = i => FITS[i].hat && cached("h"+i, 230, 170, g => { g.translate(115
 const backOf = i => FITS[i].back && cached("k"+i, 260, 260, g => { g.translate(130,130); FITS[i].back(g); });
 
 
-// ---------------------------------------------------------------- arms: elbows on the table, a plain little hand, and big utensils that wobble
+// ---------------------------------------------------------------- arms: elbows on the table, simple fists, and big utensils that wobble
 const SKINS = { a:["#4a2418","#c07f50","#e8ad76","#ffd9a3","#fff0d2"], b:["#3a0c18","#8d1a28","#d5322b","#ff8a4a","#ffd9a8"] };
 const MET = ["#e6eeee","#a9bbc3","#ffffff"], GLD = ["#ffc233","#dd8f1c","#fff0b8"], WOOD = ["#c98a4e","#935a30","#e8b27a"];
 const solid = (g, d, m, w = 4) => { shape(g,d,m[0],w); inside(g,d,g => { g.fillStyle = m[1]; g.fillRect(4.5,-120,40,200); }); lines(g,INK,w,d); };
@@ -391,17 +391,18 @@ const KIT = {                                                   // origin = wher
   shake:(g) => { lines(g,INK,9,"M4-56L13-92L24-95"); lines(g,RED,5,"M4-56L13-92L24-95"); shape(g,"M-18-60H18L12 22Q11 27 6 27H-6Q-11 27-12 22z","#ffd3da",4); inside(g,"M-18-60H18L12 22Q11 27 6 27H-6Q-11 27-12 22z",g => { g.fillStyle = "#ff8fa3"; g.fillRect(-20,-44,40,80); tone(g,"M7-60h14v90h-14z","rgba(29,22,38,.16)"); }); shape(g,"M-21-58Q-24-72-11-72Q-6-83 4-77Q17-79 16-69Q25-64 19-58z",CREAM,4); dots(g,INK,6.5,[-4,-81]); dots(g,RED,4.5,[-4,-81]); shine(g,"M-11-38L-8-6",3.5); },
   parasol:(g) => { lines(g,INK,8,"M0-70V28"); lines(g,WOOD[0],4,"M0-70V28"); const d = "M-34-52Q-30-90 0-92Q30-90 34-52Q26-60 17-52Q9-60 0-52Q-9-60-17-52Q-26-60-34-52z"; shape(g,d,"#ff8fa3",4); inside(g,d,g => { tone(g,"M0-94Q-22-80-17-48H0Q-8-56 0-94z",CREAM); tone(g,"M0-94Q32-82 36-48H17Q20-70 0-94z",CREAM); }); lines(g,INK,4,d); dots(g,INK,4,[0,-93]); },
   kebab:(g) => { lines(g,INK,8,"M0-88V28"); lines(g,WOOD[0],4,"M0-88V28"); shape(g,"M-13-46H13V-28H-13z","#7cb342",3.5); shape(g,"M0-68a12 10.500 0 1 0 .01 0z",RED,3.5); shape(g,"M-12-86H12V-69H-12z",GOLD,3.5); lines(g,"#dd8f1c",2.5,"M-7-82L6-72M6-82L-6-72"); shine(g,"M-7-60q2-4 6-4",2.6); },
-  banana:(g) => { shape(g,"M-9-44Q-12-80 2-88Q13-80 10-44z","#fff6d0",4); shape(g,"M-12-40Q-30-42-33-24Q-22-32-11-24L-9 22Q-5 30 2 29Q10 28 11 20L12-26Q24-34 34-22Q32-42 12-42Q6-30 0-46Q-5-30-12-40z",GOLD,4); lines(g,"#dd8f1c",3,"M4-22Q7 0 4 18"); },
+  banana:(g) => { const fl = "M-11-26V-64Q-11-86 3-88Q14-84 12-62L11-26z", sk = "M-11.500-38Q-17-46-26-42Q-35-36-34-20Q-27-29-20-27Q-14-24-11.500-14L-9 22Q-5 30 2 29Q10 28 11 20L12-14Q15-25 22-27Q29-28 35-18Q36-35 27-42Q18-46 12-38Q8-27 0-27Q-8-27-11.500-38z"; shape(g,fl,"#fff3c4",4); inside(g,fl,g => { tone(g,"M5-90Q8-60 5-20H20V-90z","#f3dc9a"); lines(g,"#e8cd86",1.800,"M-4-74Q-6-55-5-36"); }); shape(g,sk,GOLD,4); inside(g,sk,g => { tone(g,"M4-26Q8 4 3 34H20V-26z","#eda323"); lines(g,"#fff0b0",3,"M-29-34Q-25-38-20-37M-6-18L-4 14"); g.fillStyle = "#74452f"; g.fillRect(-9,24,20,8); }); lines(g,INK,4,sk); },
   corn:(g) => { grip(g,WOOD[0],WOOD[1],-30); shape(g,"M-14-38Q-17-90 0-92Q17-90 14-38Q0-28-14-38z",GOLD,4); inside(g,"M-14-38Q-17-90 0-92Q17-90 14-38Q0-28-14-38z",g => { tone(g,"M5-94h16v64h-16z","#eda323"); lines(g,"#dd8f1c",2,"M-5-92V-32M5-92V-32M-16-80H16M-16-70H16M-16-60H16M-16-50H16M-16-41H16"); }); shape(g,"M-13-36Q-26-52-20-62Q-8-54-2-32zM13-36Q26-52 20-62Q8-54 2-32z","#7cb342",3.5); },
   cutlass:(g,m,h,b) => { solid(g,"M-6-26V-52Q-6-76 14-92Q19-60 7-26z",m); shine(g,"M-1-32V-52Q0-66 8-78",3); grip(g,h,b,-22); shape(g,"M-17-27Q0-34 17-27Q21-22 16-19H-16Q-21-22-17-27z",GOLD,4); },
-  tube:(g) => { shape(g,"M-6-84H6V-72H-6z","#ff7a3d",4); solid(g,"M-13-72H13Q16-72 16-68L13 24H-13L-16-68Q-16-72-13-72z",MET); shape(g,"M-15 20H15V29H-15z","#a9bbc3",3.5); g.fillStyle = "#ff7a3d"; g.fillRect(-14,-60,28,20); g.save(); g.font = "700 12px Redaction,serif"; g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText("SOUP",0,-46); g.restore(); },
+  planet:(g) => { lines(g,INK,9,"M0-50V28"); lines(g,"#fffaf0",4.500,"M0-50V28"); const b = "M0-86a21 21 0 1 0 .01 0z"; lines(g,INK,12,"M-32-56Q-36-49-22-52Q8-60 28-76Q37-85 27-83"); shape(g,b,"#ff8a4a",4); inside(g,b,g => { lines(g,"#ffc27a",6,"M-24-72Q0-84 24-82"); lines(g,"#e2602f",6,"M-24-52Q0-58 26-66"); tone(g,"M10-90Q18-60-8-42H30V-90z","rgba(122,20,36,.22)"); }); lines(g,INK,4,b); lines(g,INK,11,"M-31-55Q-34-49-21-52Q8-60 28-76Q35-82 30-82"); lines(g,"#ffe08a",5,"M-31-55Q-34-49-21-52Q8-60 28-76Q35-82 30-82"); shine(g,"M-11-74Q-8-79-3-80",3); },
+  flag:(g) => { const f = "M3-88Q14-94 25-88T46-88V-58Q35-52 25-58T3-58z"; shape(g,f,"#e2402f",4); inside(g,f,g => { g.fillStyle = CREAM; g.fillRect(0,-79,50,6); g.fillRect(0,-67,50,6); g.fillStyle = "#26416e"; g.fillRect(0,-96,20,24); }); starP(g,12,-81,5.500,CREAM,0); lines(g,INK,4,f); lines(g,INK,9.500,"M0-90V28"); lines(g,"#c9d6da",4.500,"M0-90V28"); shape(g,"M0-98a5 5 0 1 0 .01 0z",GOLD,3.500); },
   goblet:(g) => { shape(g,"M-4-44H4V22H-4z",GLD[0],4); shape(g,"M-15 22Q0 14 15 22Q17 29 12 30H-12Q-17 29-15 22z",GLD[0],4); const d = "M-20-82H20Q22-46 0-40Q-22-46-20-82z"; shape(g,d,GLD[0],4); inside(g,d,g => tone(g,"M7-84h20v50h-20z",GLD[1])); lines(g,INK,4,d); shape(g,"M0-88a19 6 0 1 0 .01 0z","#c22f3a",3.5); dots(g,"#ff8fa3",2.5,[-7,-82]); shine(g,"M-12-70Q-12-58-8-53",3.2); },
   sword:(g,m,h,b) => { solid(g,"M-8-26V-80Q-8-91 0-94Q8-91 8-80V-26z",m); lines(g,m[1],3,"M0-84V-32"); shine(g,"M-4-78V-34",2.4); grip(g,h,b,-22); shape(g,"M-19-29H19Q23-24 19-19H-19Q-23-24-19-29z",GOLD,4); },
   leg:(g) => { shape(g,"M-5-42H5V20Q13 20 12 27Q9 34 2 30Q-6 36-11 29Q-13 21-5 20z",CREAM,4); shape(g,"M-6-36Q-26-52-18-76Q-8-94 8-90Q26-82 21-60Q17-44 7-36Q0-32-6-36z","#b5622c",4); inside(g,"M-6-36Q-26-52-18-76Q-8-94 8-90Q26-82 21-60Q17-44 7-36Q0-32-6-36z",g => tone(g,"M8-96Q10-60-6-34H30V-96z","#8a4520")); lines(g,"#e59a3c",4.5,"M-11-62Q-11-76-2-82"); },
   scepter:(g,m,h,b) => { grip(g,h,b,-44); shape(g,"M0-84a19 19 0 1 0 .01 0z",GLD[0],4); inside(g,"M0-84a19 19 0 1 0 .01 0z",g => { tone(g,"M8-90h20v50h-20z",GLD[1]); g.fillStyle = "#5b2a86"; g.fillRect(-24,-69,48,8); }); lines(g,INK,4,"M0-84a19 19 0 1 0 .01 0z"); shape(g,"M-3-96H3V-92H8V-86H3V-82H-3V-86H-8V-92H-3z",GOLD,3); shine(g,"M-11-70Q-9-77-3-79",3); },
 };
 // [left, right, handle colour, stripe, metal]. Forks, food and drinks are always in the left hand; spoons, blades and tools always in the right.
-const TOOLS = { tux:["fork","spoon",RED,CREAM], busboy:["shake","spoon",RED,CREAM], chef:["whisk","spatula","#2b8c88",CREAM], vacation:["kebab","parasol"], track:["banana","spork",RED,CREAM], cowboy:["corn","spoon","#74452f",WOOD[2],WOOD], pirate:["hook","cutlass","#74452f",GOLD], astro:["tube","spork","#ff7a3d",CREAM], count:["goblet","spoon","#5c4c80","#c22f3a"], knight:["leg","sword",RED,GOLD], king:["fork","scepter","#5b2a86",GOLD,GLD], gold:["fork","spoon",GOLD,"#fff6d0",GLD] };
+const TOOLS = { tux:["fork","spoon",RED,CREAM], busboy:["shake","spoon",RED,CREAM], chef:["whisk","spatula","#2b8c88",CREAM], vacation:["kebab","parasol"], track:["banana","spork",RED,CREAM], cowboy:["corn","spoon","#74452f",WOOD[2],WOOD], pirate:["hook","cutlass","#74452f",GOLD], astro:["planet","flag"], count:["goblet","spoon","#5c4c80","#c22f3a"], knight:["leg","sword",RED,GOLD], king:["fork","scepter","#5b2a86",GOLD,GLD], gold:["fork","spoon",GOLD,"#fff6d0",GLD] };
 const SLEEVE = { busboy:g => { g.fillStyle = "#e85a48"; for(let y=-46;y<20;y+=16) g.fillRect(-30,y,60,8); }, track:g => lines(g,CREAM,4,"M7 20V-50M14 20V-50"), vacation:g => { for(const [x,y,c] of [[-8,-8,CREAM],[8,-26,GOLD]]){ g.fillStyle = c; for(let i=0;i<5;i++){ g.beginPath(); g.arc(x+Math.cos(i*1.257)*5,y+Math.sin(i*1.257)*5,4,0,7); g.fill(); } dots(g,RED,2.6,[x,y]); } }, pirate:g => lines(g,GOLD,3,"M-22-30H22"), knight:g => lines(g,"#dfe8ea",5,"M-24-10Q0-18 24-10M-22-30Q0-38 22-30"), king:g => lines(g,"#7e47ad",5,"M-12 20V-46"), gold:g => tone(g,"M-22 20L4-50H14L-8 20z","#ffdc7a"), astro:g => { g.fillStyle = "#ff7a3d"; g.fillRect(-30,-22,60,9); } };
 const trim = (key, w, h, f) => { let t = spr.get(key); if(t) return t; const c = mk(w,h,f), W = c.width, H = c.height, d = new Uint32Array(c.getContext("2d").getImageData(0,0,W,H).data.buffer); let x0 = W, x1 = 0, y0 = H, y1 = 0;
   for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(d[y*W+x]>>>24){ if(x<x0) x0 = x; if(x>x1) x1 = x; if(y<y0) y0 = y; if(y>y1) y1 = y; }
@@ -409,7 +410,13 @@ const trim = (key, w, h, f) => { let t = spr.get(key); if(t) return t; const c =
 const put2 = (t, ox, oy) => ctx.drawImage(t.c, ox+t.x, oy+t.y, t.w, t.h);
 const PIV = 60;                                                  // elbow to grip
 const sleeveOf = i => trim("s"+i, 70, 92, g => { g.translate(35,66); const F = FITS[i], d = "M-13-46L-20 0Q-21 20 0 20Q21 20 20 0L13-46z"; shape(g,d,F.sl,4); inside(g,d,g => { if(SLEEVE[F.id]) SLEEVE[F.id](g); tone(g,"M8-50Q4-10-14 24H30V-50z","rgba(29,22,38,.17)"); }); lines(g,INK,4,d); shape(g,"M-15-50Q0-55 15-50Q18-49 17.500-44L17-36Q0-29-17-36L-17.500-44Q-18-49-15-50z",F.cu,3.8); });
-const mittOf = (i, f) => trim("f"+i+f, 44, 44, g => { g.translate(22,22); const p = FITS[i].gl || SKINS[f], d = "M-12-3Q-12-13 0-13T12-3V4Q12 13 0 13T-12 4z"; shape(g,d,p[2],3.4); inside(g,d,g => tone(g,"M-14 5Q2 9 14-3V16H-14z",p[1])); lines(g,INK,3.4,d); });
+// One simple hand: a closed fist, or a longer wrap-around grip when the thing he holds is thick.
+const THICK = { shake:19, banana:16 };                          // half-width of the object where he holds it
+const mittOf = (i, f, left, id) => trim("f"+i+f+left+(THICK[id] ? id : ""), 76, 60, g => { g.translate(38,30); if(!left) g.scale(-1,1); const p = FITS[i].gl || SKINS[f], T = THICK[id], x0 = T ? -T-8 : -17, r = T ? [T*.45,T*.62,T*.55,T*.3] : [12,14,13,10], H = 8.700, y0 = -H*2;
+  let d = `M${x0+8} ${y0}H${r[0]}`; r.forEach((x,k) => { d += `H${x}a4.800 ${H/2} 0 0 1 0 ${H}`; }); d += `H${x0+9}Q${x0} ${-y0} ${x0} ${-y0-9}V${y0+8}Q${x0} ${y0} ${x0+8} ${y0}z`;
+  shape(g,d,p[2],3.800); inside(g,d,g => { g.fillStyle = p[1]; for(let k=0;k<4;k++) g.fillRect(x0+9,y0+H*(k+1)-2.600,60,2.600); g.fillRect(x0-2,-y0-4,70,6); });
+  for(let k=1;k<4;k++) lines(g,INK,2.300,`M${Math.min(r[k-1],r[k])+3.500} ${y0+H*k}H${x0+(T ? 11 : 9)}`); lines(g,INK,3.800,d);
+  if(!T){ const t = "M-12-14Q-13-22-5-23Q5-24 8-19Q10-14 5-12Q-2-10-6-9Q-11-9-12-14z"; shape(g,t,p[2],3.200); inside(g,t,g => tone(g,"M-14-11Q0-10 12-17V-5H-14z",p[1])); lines(g,INK,3.200,t); } });
 const TS = 1.34;                                                 // the utensils are the stars
 const toolOf = (i, k) => trim("t"+i+k, 124, 190, g => { g.translate(62,136); g.scale(TS,TS); const t = TOOLS[FITS[i].id]; KIT[t[k]](g, t[4] || MET, t[2], t[3]); });
 const hookOf = () => trim("hook", 120, 140, g => { g.translate(60,102); g.scale(1.28,1.28); lines(g,INK,13,"M0-14V-34Q0-46-12-46Q-26-46-26-60Q-26-74-12-73"); lines(g,MET[0],6.5,"M0-14V-34Q0-46-12-46Q-26-46-26-60Q-26-74-12-73"); shape(g,"M-15-14Q-16-20-10-20H10Q16-20 15-14L12 14Q0 20-12 14z","#74452f",4); lines(g,GOLD,4,"M-13-9Q0-5 13-9"); });
@@ -444,7 +451,7 @@ function drawArms(cx, i, f){
     if(id === "hook"){ ctx.rotate(hr); ctx.scale(-s,1); put2(hookOf(),-60,-102); ctx.restore(); continue; }
     const ww = s*Math.max(-.14, s*A.w);                                     // never leans in far enough to cover his mouth
     ctx.save(); ctx.rotate(hr*.4+s*.27+ww*.7); ctx.transform(1,0,-ww*.75,1,0,0); put2(toolOf(i,k),-62,-136); ctx.restore();   // lean + shear = rubbery wobble
-    ctx.rotate(hr); put2(mittOf(i,f),-22,-22); ctx.restore();
+    ctx.rotate(THICK[id] ? hr*.4+s*.27+ww*.7 : hr); put2(mittOf(i,f,left,id),-38,-30); ctx.restore();
   }
 }
 
@@ -526,13 +533,11 @@ function tongue(G, w){                                        // one big floppy 
   ctx.fillStyle = TONGUE[2]; ctx.beginPath(); ctx.ellipse(-r*.5+tip,y1-r*.3,r*.17,r*.3,.25,0,7); ctx.fill(); ctx.restore();
   ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.lineJoin = "round"; ctx.stroke(p);
 }
-function goofyTeeth(G, w, sm){                                // a stubby row, two proud buck teeth and one gold one
-  const Y = x => edgeT(G,x/w,sm)-3, h = Math.min(17,G*.2), n = 12, e = w*.8; ctx.lineJoin = "round"; ctx.strokeStyle = INK;
-  ctx.beginPath(); for(let i=-n;i<=n;i++) ctx.lineTo(i/n*e,Y(i/n*e)); for(let i=n;i>=-n;i--){ const u = i/n; ctx.lineTo(u*e, Y(u*e)+h*Math.sqrt(1-.75*Math.pow(Math.abs(u),4))); } ctx.closePath(); ctx.fillStyle = "#f3e3c3"; ctx.fill();
-  ctx.save(); ctx.clip(); ctx.fillStyle = GOLD; ctx.fillRect(w*.37,-60,w*.23,200); ctx.restore(); ctx.lineWidth = 4; ctx.stroke();
-  ctx.lineWidth = 2.6; ctx.beginPath(); for(const x of [-.6,-.37,.37,.6]){ ctx.moveTo(x*w,Y(x*w)); ctx.lineTo(x*w,Y(x*w)+h-1); } ctx.stroke();
-  const bw = w*.3, bh = Math.min(38,G*.4), r = bw*.34;
-  for(const s of [-1,1]){ const x = s < 0 ? -bw-2.5 : 2.5, y = Y(0); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+bw,y); ctx.lineTo(x+bw+.8,y+bh-r); ctx.quadraticCurveTo(x+bw,y+bh,x+bw-r,y+bh); ctx.lineTo(x+r,y+bh); ctx.quadraticCurveTo(x,y+bh,x-.8,y+bh-r); ctx.closePath(); ctx.fillStyle = "#fffaf0"; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = "#ecd8b4"; ctx.fillRect(x+bw*.76,y,bw,bh); ctx.fillRect(x-2,y,bw+4,8); ctx.restore(); ctx.lineWidth = 4; ctx.stroke(); }
+function goofyTeeth(G, w, sm){                                // one neat, even row, and a gold one
+  const Y = x => edgeT(G,x/w,sm)-3, h = Math.min(21,G*.24), n = 12, e = w*.84; ctx.lineJoin = "round"; ctx.strokeStyle = INK;
+  ctx.beginPath(); for(let i=-n;i<=n;i++) ctx.lineTo(i/n*e,Y(i/n*e)); for(let i=n;i>=-n;i--){ const u = i/n; ctx.lineTo(u*e, Y(u*e)+h*Math.sqrt(1-.8*Math.pow(Math.abs(u),4))); } ctx.closePath(); ctx.fillStyle = "#fffaf0"; ctx.fill();
+  ctx.save(); ctx.clip(); ctx.fillStyle = GOLD; ctx.fillRect(w*.36,-60,w*.24,200); ctx.restore(); ctx.lineWidth = 4; ctx.stroke();
+  ctx.lineWidth = 2; ctx.beginPath(); for(const x of [-.6,-.36,-.12,.12,.36,.6]){ ctx.moveTo(x*w,Y(x*w)); ctx.lineTo(x*w,Y(x*w)+h-1); } ctx.stroke();
 }
 function drawJaw(f, L, k){                                    // origin = centre of his lips, units = game units
   const F = FACES[f], op = Math.min(1, M.o*1.7), J = jawFrame(f, M.o, LIPS[f]+(M.w-LIPS[f])*(M.w < LIPS[f] ? 1 : op), M.sm, M.puff, M.side), G = J.G, w = J.w, sm = J.sm, E = eat > 0 ? 1-eat/.13 : 2;

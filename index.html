@@ -671,7 +671,7 @@ function finish(){
   if(nu.length) reward(nu, s, results); else results();
 }
 function title(){
-  keep(); quiet(); body.classList.remove("rage"); show("title"); R = null; look = fitI(save.fit); $("tb").textContent = save.best ? "High score " + fmt(save.best) : ACT + " to feed him";
+  justSeen = ""; keep(); quiet(); body.classList.remove("rage"); show("title"); R = null; look = fitI(save.fit); $("tb").textContent = save.best ? "High score " + fmt(save.best) : ACT + " to feed him";
   closet();
 }
 const isNew = i => save.fresh.includes(FITS[i].id);
@@ -681,11 +681,12 @@ function closet(){
   const f = FITS[look], ok = owns(look), on = save.fit === f.id, n = save.fresh.length, L = FITS.length;
   $("wc").textContent = (look+1) + " of " + L; $("wn").textContent = f.n; $("ws").textContent = !ok ? "Score " + fmt(f.at) + " to unlock" : on ? "Wearing" : "Wear";
   $("wi").className = !ok ? "no" : on ? "on" : "can"; $("wi").disabled = !ok || on; $("wfill").style.width = Math.max(2, Math.min(100, save.best/f.at*100)) + "%";
-  $("wnew").textContent = isNew(look) ? "New" : "";
+  $("wnew").textContent = justSeen === f.id ? "New" : "";
   let l = false, r = false; save.fresh.forEach(id => { const d = (fitI(id)-look+L)%L; if(d) d <= L/2 ? r = true : l = true; }); $("wl").classList.toggle("dot", l); $("wr").classList.toggle("dot", r); badge();
 }
-function browse(d){ audio(); look = (look+d+FITS.length)%FITS.length; note(owns(look) ? 520 : 300,.07,"triangle",.15); if(isNew(look)){ note(pitch(8),.14,"triangle",.14,0,.05); burst(VW/2, MOUTH-60, 14, [GOLD,CREAM], 1.1); } closet(); }
-function pick(){ audio(); if(owns(look) && save.fit !== FITS[look].id) wear(look); closet(); }
+let justSeen = "";                                              // "New" shows on the first look, then never again
+function browse(d){ audio(); look = (look+d+FITS.length)%FITS.length; justSeen = ""; note(owns(look) ? 520 : 300,.07,"triangle",.15); if(isNew(look)){ justSeen = FITS[look].id; save.fresh = save.fresh.filter(id => id !== justSeen); store(); note(pitch(8),.14,"triangle",.14,0,.05); burst(VW/2, MOUTH-60, 14, [GOLD,CREAM], 1.1); } closet(); }
+function pick(){ audio(); if(owns(look) && save.fit !== FITS[look].id){ justSeen = ""; wear(look); } closet(); }
 
 function toggles(){ document.querySelectorAll("[data-t]").forEach(b => { const k = b.dataset.t; const t = (k === "sound" ? "Sound " : "Vibration ") + (save[k] ? "on" : "off"); if(k === "buzz" && !CANBUZZ){ b.style.display = "none"; return; } if(b.dataset.i) b.setAttribute("aria-label", t); else b.textContent = t; b.setAttribute("aria-pressed", save[k]); }); }
 

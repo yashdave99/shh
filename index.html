@@ -726,22 +726,27 @@ const TIERS = [                                                 // from ×2, ×4
 ];
 const CB = { m:1, k:0, p:0, s:0, v:0, bump:0, lose:0, x:60, y:200, z:1, ember:0 };
 function placeCombo(){ const r = $("hb").getBoundingClientRect(); if(!r.width) return; CB.z = r.width/372/S; CB.x = r.left/S+58*CB.z; CB.y = r.bottom/S+58*CB.z; }
-function burstPath(n, r, sp, rot){ ctx.beginPath(); if(!n){ ctx.arc(0,0,r,0,7); return; } for(let i=0;i<n*2;i++){ const a = rot+i*Math.PI/n, q = i&1 ? r : r+sp; ctx.lineTo(Math.cos(a)*q, Math.sin(a)*q); } ctx.closePath(); }
+function burstPath(ctx, n, r, sp, rot){ ctx.beginPath(); if(!n){ ctx.arc(0,0,r,0,7); return; } for(let i=0;i<n*2;i++){ const a = rot+i*Math.PI/n, q = i&1 ? r : r+sp; ctx.lineTo(Math.cos(a)*q, Math.sin(a)*q); } ctx.closePath(); }
+function badgeArt(ctx, c, full, rot, m){
+  const r = c.r, hot = c.r > 36; ctx.lineJoin = "round";
+  if(full){ burstPath(ctx,c.n,r+9,c.sp+3,Math.PI/c.n-rot*.7); ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.stroke(); ctx.fill(); }
+  burstPath(ctx,c.n,r+6,c.sp,rot); ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.stroke(); ctx.fillStyle = c.b; ctx.fill();
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0,0,r+6,0,7); ctx.fill(); ctx.fillStyle = c.a; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; const fs = r*(m > 9 ? 1.08 : 1.32), t = "×"+m; ctx.font = "700 "+fs+"px Caslon,serif"; if(hot){ ctx.lineWidth = fs*.16; ctx.strokeStyle = INK; ctx.strokeText(t,0,r*.04); } ctx.fillStyle = c.t; ctx.fillText(t,0,r*.04);
+}
 function comboBadge(dt){
   const m = multOf(R.combo), full = m >= 10, on = m > 1;
   if(m !== CB.m){ if(m > CB.m){ CB.bump = 1; CB.v += 9; const c = TIERS[Math.min(4,(m>>1)-1)]; if(c) burst(CB.x,CB.y,8+m*2,[c.a,CREAM,c.b],.7+m*.06); } else if(CB.m > 1) CB.lose = 1; CB.m = m; if(on) CB.k = Math.min(4,(m>>1)-1); }
   const n = Math.max(1,Math.ceil(dt/.01)), h = dt/n; for(let i=0;i<n;i++){ CB.v += (((on ? 1 : 0)-CB.s)*260-14*CB.v)*h; CB.s += CB.v*h; } CB.s = Math.max(0,CB.s);
   CB.bump = Math.max(0,CB.bump-dt*2.6); CB.lose = Math.max(0,CB.lose-dt*3); const to = full ? 1 : R.combo%5/5; CB.p = to < CB.p-.3 ? to : CB.p+(to-CB.p)*Math.min(1,dt*14);
-  if(CB.s < .03) return; const c = TIERS[CB.k], r = c.r, hot = CB.k > 2;
-  ctx.save(); ctx.translate(CB.x+(CB.lose > 0 ? Math.sin(T*70)*6*CB.lose : 0), CB.y); const pulse = reduce ? 0 : hot ? .035*Math.sin(T*(full ? 11 : 8)) : 0; const sc = CB.z*(CB.s+CB.bump*.3+pulse); ctx.scale(sc,sc); ctx.rotate(-.09);
-  const rot = reduce ? 0 : T*(.25+CB.k*.2); ctx.lineJoin = "round";
-  if(full){ burstPath(c.n,r+9,c.sp+3,-rot*.7); ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.stroke(); ctx.fill(); }
-  burstPath(c.n,r+6,c.sp,rot); ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.stroke(); ctx.fillStyle = c.b; ctx.fill();
-  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0,0,r+6,0,7); ctx.fill(); ctx.fillStyle = c.a; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill();
+  if(CB.s < .03) return; const c = TIERS[CB.k], r = c.r, hot = CB.k > 2, calm = q > 0 || reduce;            // calm = one still image for slower phones
+  ctx.save(); ctx.translate(CB.x+(CB.lose > 0 ? Math.sin(T*70)*6*CB.lose : 0), CB.y); const pulse = calm ? 0 : hot ? .035*Math.sin(T*(full ? 11 : 8)) : 0; const sc = CB.z*(CB.s+CB.bump*.3+pulse); ctx.scale(sc,sc); if(!calm) ctx.rotate(-.09);
+  const rot = calm ? 0 : T*(.25+CB.k*.2); ctx.lineJoin = "round";
+  if(calm) put2(trim("cb"+CB.k+"_"+CB.m,170,170,g => { g.translate(85,85); g.rotate(-.09); badgeArt(g,c,full,0,Math.max(2,CB.m)); }),-85,-85); else badgeArt(ctx,c,full,rot,Math.max(2,CB.m));
   if(CB.p > .02){ ctx.lineCap = "butt"; ctx.lineWidth = 5; ctx.strokeStyle = hot ? GOLD : "#ff6a3d"; ctx.beginPath(); ctx.arc(0,0,r+3,-Math.PI/2,-Math.PI/2+CB.p*Math.PI*2); ctx.stroke(); }   // ring fills toward the next step
   if(CB.bump > 0){ ctx.globalAlpha = CB.bump*.7; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill(); ctx.globalAlpha = 1; }
-  ctx.textAlign = "center"; ctx.textBaseline = "middle"; const fs = r*(CB.m > 9 ? 1.08 : 1.32), s = "×"+Math.max(2,CB.m); ctx.font = "700 "+fs+"px Caslon,serif"; ctx.fillStyle = c.t; if(hot){ ctx.lineWidth = fs*.16; ctx.strokeStyle = INK; ctx.strokeText(s,0,r*.04); } ctx.fillText(s,0,r*.04); ctx.restore();
-  if(CB.k > 1 && !reduce && q < 2 && (CB.ember -= dt) <= 0){ CB.ember = .16-CB.k*.025; const p = parts[pi = (pi+1)%PN], a = -Math.PI*Math.random(); p.x = CB.x+Math.cos(a)*r*CB.z; p.y = CB.y+Math.sin(a)*r*CB.z; p.vx = Math.cos(a)*40; p.vy = -190-Math.random()*90; p.l = .7; p.c = Math.random()<.5 ? GOLD : c.a; p.s = 4+Math.random()*4; }
+  ctx.restore();
+  if(CB.k > 1 && !calm && (CB.ember -= dt) <= 0){ CB.ember = .16-CB.k*.025; const p = parts[pi = (pi+1)%PN], a = -Math.PI*Math.random(); p.x = CB.x+Math.cos(a)*r*CB.z; p.y = CB.y+Math.sin(a)*r*CB.z; p.vx = Math.cos(a)*40; p.vy = -190-Math.random()*90; p.l = .7; p.c = Math.random()<.5 ? GOLD : c.a; p.s = 4+Math.random()*4; }
 }
 
 // ---------------------------------------------------------------- reward: a new outfit, served under a silver dome

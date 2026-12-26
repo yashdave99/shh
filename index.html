@@ -205,7 +205,7 @@ function step(s){
 }
 function missed(s, why, f){
   s.miss++; const lost = multOf(s.combo) > 1; s.combo = Math.floor(s.combo/2);
-  s.hunger = Math.max(0, s.hunger - 11); s.ev.push({ k:"miss", why, lost, gold:f.gold });
+  s.hunger = Math.max(0, s.hunger - 11); s.ev.push({ k:"miss", why, lost, gold:f.gold, i:f.i });
 }
 function land(s, f){
   const d = Math.abs(s.x), w = s.w;
@@ -340,31 +340,82 @@ const bodyOf = i => cached("b"+i, 300, 222, g => { g.translate(150,130); FITS[i]
 const hatOf = i => FITS[i].hat && cached("h"+i, 230, 170, g => { g.translate(115,115); FITS[i].hat(g); });
 const backOf = i => FITS[i].back && cached("k"+i, 260, 260, g => { g.translate(130,130); FITS[i].back(g); });
 
-// ---------------------------------------------------------------- hands: five tones, lit from above like the portrait
-const SKINS = { a:["#5b3328","#9a5c3c","#cd8a58","#edb67e","#ffe0b0"], b:["#3a0c18","#7a1424","#d5322b","#ff8a4a","#fff3dc"] };
-function capsule(x, y, w, h, r0, r1){ return `M${x+r0} ${y}H${x+w-r1}Q${x+w} ${y} ${x+w} ${y+h/2}Q${x+w} ${y+h} ${x+w-r1} ${y+h}H${x+r0}Q${x} ${y+h} ${x} ${y+h/2}Q${x} ${y} ${x+r0} ${y}z`; }
-function digit(g, x, y, w, h, p, glove){
-  const d = capsule(x,y,w,h,4,6.5); g.fillStyle = p[2]; g.fill(new Path2D(d));
-  inside(g,d,g => { g.fillStyle = p[1]; g.beginPath(); g.moveTo(x-2,y+h); g.lineTo(x-2,y+h*.7); g.quadraticCurveTo(x+w*.5,y+h*.92,x+w*.78,y+h*.62); g.quadraticCurveTo(x+w,y+h*.4,x+w+2,y+h*.3); g.lineTo(x+w+2,y+h+2); g.closePath(); g.fill();
-    g.fillStyle = p[0]; g.fillRect(x-2,y+h-1.8,w+4,3); g.fillStyle = p[1]; g.fillRect(x-1,y,3.4,h);
-    g.fillStyle = p[3]; g.beginPath(); g.ellipse(x+w*.52,y+h*.27,w*.36,h*.2,.03,0,7); g.fill(); g.fillStyle = p[4]; g.beginPath(); g.ellipse(x+w*.7,y+h*.25,w*.12,h*.13,0,0,7); g.fill();
-    if(!glove) lines(g,p[1],1.1,`M${x+w*.34} ${y+h*.3}q1.6 ${h*.2} 0 ${h*.4}M${x+w*.38} ${y+h*.34}q1.2 ${h*.14} 0 ${h*.3}`); });
-  lines(g,INK,1.9,d);
+
+// ---------------------------------------------------------------- arms: elbows on the table, soft mitts, chunky utensils that wobble
+const SKINS = { a:["#4a2418","#c07f50","#e8ad76","#ffd9a3","#fff0d2"], b:["#3a0c18","#8d1a28","#d5322b","#ff8a4a","#ffd9a8"] };
+const MET = ["#e6eeee","#a9bbc3","#ffffff"], GLD = ["#ffc233","#dd8f1c","#fff0b8"], WOOD = ["#c98a4e","#935a30","#e8b27a"];
+const solid = (g, d, m, w = 4) => { shape(g,d,m[0],w); inside(g,d,g => { g.fillStyle = m[1]; g.fillRect(4.5,-120,40,200); }); lines(g,INK,w,d); };
+const grip = (g, h, b, top = -38) => { const d = `M-5.500 ${top}H5.500V25Q5.500 31 0 31Q-5.500 31-5.500 25z`; shape(g,d,h,4); inside(g,d,g => { g.fillStyle = b; g.fillRect(-9,top+4,18,5); g.fillRect(-9,21,18,4); tone(g,`M2 ${top}h6v80h-6z`,"rgba(29,22,38,.2)"); }); lines(g,INK,4,d); };
+const shine = (g, d, w = 3.5) => lines(g,"#fff",w,d);
+const KIT = {                                                   // origin = where he grips it, pointing up
+  fork:(g,m,h,b) => { solid(g,"M-17-74a4 4 0 0 1 8 0V-59Q-9-56-6.500-56Q-4-56-4-59V-76a4 4 0 0 1 8 0V-59Q4-56 6.500-56Q9-56 9-59V-74a4 4 0 0 1 8 0V-52Q17-38 5-36V-26H-5V-36Q-17-38-17-52z",m); shine(g,"M-13-71V-50",2.6); grip(g,h,b,-30); },
+  spoon:(g,m,h,b) => { solid(g,"M0-82Q17-82 17-60Q17-42 5-37V-26H-5V-37Q-17-42-17-60Q-17-82 0-82z",m); g.fillStyle = m[1]; g.beginPath(); g.ellipse(1,-60,10,14,0,0,7); g.fill(); shine(g,"M-7-66Q-5-73 0-74",3); grip(g,h,b,-30); },
+  spork:(g,m,h,b) => { solid(g,"M-17-78L-11-68L-5.500-80L0-68L5.500-80L11-68L17-78V-58Q17-42 5-37V-26H-5V-37Q-17-42-17-58z",m); g.fillStyle = m[1]; g.beginPath(); g.ellipse(1,-54,9,9,0,0,7); g.fill(); shine(g,"M-12-62V-54",3); grip(g,h,b,-30); },
+  whisk:(g,m,h,b) => { for(const r of [18,10,2]){ const d = `M0-34C${-r*1.9}-58 ${-r}-86 0-86C${r}-86 ${r*1.900}-58 0-34z`; lines(g,INK,7.5,d); lines(g,m[0],3.2,d); } shape(g,"M-7-38H7V-29H-7z",m[1],3.5); grip(g,h,b,-30); },
+  spatula:(g,m,h,b) => { shape(g,"M-4-50H4V-26H-4z",m[1],4); solid(g,"M-15-86H15Q19-86 19-82L16-52Q15-47 10-47H-10Q-15-47-16-52L-19-82Q-19-86-15-86z",m); lines(g,INK,4.5,"M-8-77V-58M0-77V-58M8-77V-58"); grip(g,h,b,-30); },
+  shake:(g) => { lines(g,INK,9,"M4-56L13-92L24-95"); lines(g,RED,5,"M4-56L13-92L24-95"); shape(g,"M-18-60H18L12 22Q11 27 6 27H-6Q-11 27-12 22z","#ffd3da",4); inside(g,"M-18-60H18L12 22Q11 27 6 27H-6Q-11 27-12 22z",g => { g.fillStyle = "#ff8fa3"; g.fillRect(-20,-44,40,80); tone(g,"M7-60h14v90h-14z","rgba(29,22,38,.16)"); }); shape(g,"M-21-58Q-24-72-11-72Q-6-83 4-77Q17-79 16-69Q25-64 19-58z",CREAM,4); dots(g,INK,6.5,[-4,-81]); dots(g,RED,4.5,[-4,-81]); shine(g,"M-11-38L-8-6",3.5); },
+  parasol:(g) => { lines(g,INK,8,"M0-70V28"); lines(g,WOOD[0],4,"M0-70V28"); const d = "M-34-52Q-30-90 0-92Q30-90 34-52Q26-60 17-52Q9-60 0-52Q-9-60-17-52Q-26-60-34-52z"; shape(g,d,"#ff8fa3",4); inside(g,d,g => { tone(g,"M0-94Q-22-80-17-48H0Q-8-56 0-94z",CREAM); tone(g,"M0-94Q32-82 36-48H17Q20-70 0-94z",CREAM); }); lines(g,INK,4,d); dots(g,INK,4,[0,-93]); },
+  kebab:(g) => { lines(g,INK,8,"M0-88V28"); lines(g,WOOD[0],4,"M0-88V28"); shape(g,"M-13-46H13V-28H-13z","#7cb342",3.5); shape(g,"M0-68a12 10.500 0 1 0 .01 0z",RED,3.5); shape(g,"M-12-86H12V-69H-12z",GOLD,3.5); lines(g,"#dd8f1c",2.5,"M-7-82L6-72M6-82L-6-72"); shine(g,"M-7-60q2-4 6-4",2.6); },
+  banana:(g) => { shape(g,"M-9-44Q-12-80 2-88Q13-80 10-44z","#fff6d0",4); shape(g,"M-12-40Q-30-42-33-24Q-22-32-11-24L-9 22Q-5 30 2 29Q10 28 11 20L12-26Q24-34 34-22Q32-42 12-42Q6-30 0-46Q-5-30-12-40z",GOLD,4); lines(g,"#dd8f1c",3,"M4-22Q7 0 4 18"); },
+  prong:(g,m,h,b) => { solid(g,"M-13-82a3.800 3.800 0 0 1 7.600 0V-58Q-5-51 0-51Q5-51 5.400-58V-82a3.800 3.800 0 0 1 7.600 0V-56Q13-43 4.500-41V-26H-4.500V-41Q-13-43-13-56z",m); shine(g,"M-9.200-80V-58",2.4); grip(g,h,b,-30); },
+  corn:(g) => { grip(g,WOOD[0],WOOD[1],-30); shape(g,"M-14-38Q-17-90 0-92Q17-90 14-38Q0-28-14-38z",GOLD,4); inside(g,"M-14-38Q-17-90 0-92Q17-90 14-38Q0-28-14-38z",g => { tone(g,"M5-94h16v64h-16z","#eda323"); lines(g,"#dd8f1c",2,"M-5-92V-32M5-92V-32M-16-80H16M-16-70H16M-16-60H16M-16-50H16M-16-41H16"); }); shape(g,"M-13-36Q-26-52-20-62Q-8-54-2-32zM13-36Q26-52 20-62Q8-54 2-32z","#7cb342",3.5); },
+  cutlass:(g,m,h,b) => { solid(g,"M-6-26V-52Q-6-76 14-92Q19-60 7-26z",m); shine(g,"M-1-32V-52Q0-66 8-78",3); grip(g,h,b,-22); shape(g,"M-17-27Q0-34 17-27Q21-22 16-19H-16Q-21-22-17-27z",GOLD,4); },
+  tube:(g) => { shape(g,"M-6-84H6V-72H-6z","#ff7a3d",4); solid(g,"M-13-72H13Q16-72 16-68L13 24H-13L-16-68Q-16-72-13-72z",MET); shape(g,"M-15 20H15V29H-15z","#a9bbc3",3.5); g.fillStyle = "#ff7a3d"; g.fillRect(-14,-60,28,20); g.save(); g.font = "11px Lilita,sans-serif"; g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText("SOUP",0,-46); g.restore(); },
+  goblet:(g) => { shape(g,"M-4-44H4V22H-4z",GLD[0],4); shape(g,"M-15 22Q0 14 15 22Q17 29 12 30H-12Q-17 29-15 22z",GLD[0],4); const d = "M-20-82H20Q22-46 0-40Q-22-46-20-82z"; shape(g,d,GLD[0],4); inside(g,d,g => tone(g,"M7-84h20v50h-20z",GLD[1])); lines(g,INK,4,d); shape(g,"M0-88a19 6 0 1 0 .01 0z","#c22f3a",3.5); dots(g,"#ff8fa3",2.5,[-7,-82]); shine(g,"M-12-70Q-12-58-8-53",3.2); },
+  sword:(g,m,h,b) => { solid(g,"M-8-26V-80Q-8-91 0-94Q8-91 8-80V-26z",m); lines(g,m[1],3,"M0-84V-32"); shine(g,"M-4-78V-34",2.4); grip(g,h,b,-22); shape(g,"M-19-29H19Q23-24 19-19H-19Q-23-24-19-29z",GOLD,4); },
+  leg:(g) => { shape(g,"M-5-42H5V20Q13 20 12 27Q9 34 2 30Q-6 36-11 29Q-13 21-5 20z",CREAM,4); shape(g,"M-6-36Q-26-52-18-76Q-8-94 8-90Q26-82 21-60Q17-44 7-36Q0-32-6-36z","#b5622c",4); inside(g,"M-6-36Q-26-52-18-76Q-8-94 8-90Q26-82 21-60Q17-44 7-36Q0-32-6-36z",g => tone(g,"M8-96Q10-60-6-34H30V-96z","#8a4520")); lines(g,"#e59a3c",4.5,"M-11-62Q-11-76-2-82"); },
+  scepter:(g,m,h,b) => { grip(g,h,b,-44); shape(g,"M0-84a19 19 0 1 0 .01 0z",GLD[0],4); inside(g,"M0-84a19 19 0 1 0 .01 0z",g => { tone(g,"M8-90h20v50h-20z",GLD[1]); g.fillStyle = "#5b2a86"; g.fillRect(-24,-69,48,8); }); lines(g,INK,4,"M0-84a19 19 0 1 0 .01 0z"); shape(g,"M-3-96H3V-92H8V-86H3V-82H-3V-86H-8V-92H-3z",GOLD,3); shine(g,"M-11-70Q-9-77-3-79",3); },
+};
+// left hand, right hand, handle colour, stripe, metal
+const TOOLS = { tux:["fork","spoon",RED,CREAM], busboy:["shake","spoon",RED,CREAM], chef:["whisk","spatula","#2b8c88",CREAM], vacation:["parasol","kebab"], track:["banana","spork",RED,CREAM], cowboy:["corn","prong",WOOD[0],WOOD[1]], pirate:["hook","cutlass","#74452f",GOLD], astro:["tube","spork","#ff7a3d",CREAM], count:["goblet","fork","#33284d","#c22f3a"], knight:["leg","sword",RED,GOLD], king:["fork","scepter","#5b2a86",GOLD,GLD], gold:["fork","spoon",GOLD,"#fff6d0",GLD] };
+const SLEEVE = { busboy:g => { g.fillStyle = "#e85a48"; for(let y=-46;y<20;y+=16) g.fillRect(-30,y,60,8); }, track:g => lines(g,CREAM,4,"M7 20V-50M14 20V-50"), vacation:g => { for(const [x,y,c] of [[-8,-8,CREAM],[8,-26,GOLD]]){ g.fillStyle = c; for(let i=0;i<5;i++){ g.beginPath(); g.arc(x+Math.cos(i*1.257)*5,y+Math.sin(i*1.257)*5,4,0,7); g.fill(); } dots(g,RED,2.6,[x,y]); } }, pirate:g => lines(g,GOLD,3,"M-22-30H22"), knight:g => lines(g,"#dfe8ea",5,"M-24-10Q0-18 24-10M-22-30Q0-38 22-30"), king:g => lines(g,"#7e47ad",5,"M-12 20V-46"), gold:g => tone(g,"M-22 20L4-50H14L-8 20z","#ffdc7a"), astro:g => { g.fillStyle = "#ff7a3d"; g.fillRect(-30,-22,60,9); } };
+const trim = (key, w, h, f) => { let t = spr.get(key); if(t) return t; const c = mk(w,h,f), W = c.width, H = c.height, d = new Uint32Array(c.getContext("2d").getImageData(0,0,W,H).data.buffer); let x0 = W, x1 = 0, y0 = H, y1 = 0;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(d[y*W+x]>>>24){ if(x<x0) x0 = x; if(x>x1) x1 = x; if(y<y0) y0 = y; if(y>y1) y1 = y; }
+  const n = document.createElement("canvas"); n.width = x1-x0+1; n.height = y1-y0+1; n.getContext("2d").drawImage(c,-x0,-y0); spr.set(key, t = { c:n, x:x0/FS, y:y0/FS, w:n.width/FS, h:n.height/FS }); return t; };
+const put2 = (t, ox, oy) => ctx.drawImage(t.c, ox+t.x, oy+t.y, t.w, t.h);
+const PIV = 66;                                                  // elbow to grip
+const sleeveOf = i => trim("s"+i, 70, 92, g => { g.translate(35,66); const F = FITS[i], d = "M-13-46L-20 0Q-21 20 0 20Q21 20 20 0L13-46z"; shape(g,d,F.sl,4); inside(g,d,g => { if(SLEEVE[F.id]) SLEEVE[F.id](g); tone(g,"M8-50Q4-10-14 24H30V-50z","rgba(29,22,38,.17)"); }); lines(g,INK,4,d); shape(g,"M-15-50Q0-55 15-50Q18-49 17.500-44L17-36Q0-29-17-36L-17.500-44Q-18-49-15-50z",F.cu,3.8); });
+const mittOf = (i, f, left) => trim("f"+i+f+left, 84, 84, g => { g.translate(42,46); const p = FITS[i].gl || SKINS[f]; g.save(); if(left) g.scale(-1,1); shape(g,"M8-21H10Q24-21 24-4V6Q24 22 8 22z",p[1],4);
+  const bean = (x,y,w,h,r) => { g.save(); g.translate(x,y); g.rotate(r); const d = `M${-w/2+h/2} ${-h/2}H${w/2-h/2}a${h/2} ${h/2} 0 0 1 0 ${h}H${-w/2+h/2}a${h/2} ${h/2} 0 0 1 0 ${-h}z`; shape(g,d,p[2],4); inside(g,d,g => { tone(g,`M${-w/2} ${h*.26}Q0 ${h*.46} ${w/2} ${h*.1}V${h}H${-w/2}z`,p[1]); }); lines(g,p[3],3,`M${w*.08} ${-h*.22}H${w*.26}`); lines(g,INK,3.8,d); g.restore(); };
+  bean(2,14,36,15,.1); bean(0,1.5,43,15.5,.02); bean(1,-11.500,41,15.500,-.07);
+  const t = "M4-13Q3-27 6-33Q10-40 17-37Q23-34 20-25Q18-17 19-11Q12-4 4-13z"; shape(g,t,p[2],4); inside(g,t,g => tone(g,"M15-44Q12-22 14-4H26V-44z",p[1])); lines(g,p[4],2.8,"M9.500-31q1-2.500 3.500-3"); lines(g,INK,3.8,t); g.restore();
+  g.font = "13.500px Lilita,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = f === "b" && !FITS[i].gl ? "#3a0c18" : p[0]; const m = left ? -1 : 1; [...(left ? "YUM" : "NOM")].forEach((c,k) => g.fillText(c, m*-6+(left ? 0 : 0), -10.500+k*12.900)); });
+const toolOf = (i, k) => trim("t"+i+k, 90, 140, g => { g.translate(45,100); const t = TOOLS[FITS[i].id]; KIT[t[k]](g, t[4] || MET, t[2], t[3]); });
+const hookOf = () => trim("hook", 90, 110, g => { g.translate(45,80); lines(g,INK,13,"M0-14V-34Q0-46-12-46Q-26-46-26-60Q-26-74-12-73"); lines(g,MET[0],6.5,"M0-14V-34Q0-46-12-46Q-26-46-26-60Q-26-74-12-73"); shape(g,"M-15-14Q-16-20-10-20H10Q16-20 15-14L12 14Q0 20-12 14z","#74452f",4); lines(g,GOLD,4,"M-13-9Q0-5 13-9"); });
+if(document.fonts) document.fonts.load("20px Lilita").then(() => spr.clear());
+
+// two springy forearms; a = how far each leans in from its elbow, w = the utensil's wobble
+const ARMS = [-1,1].map(s => ({ s, a:.5, va:0, w:0, vw:0, y:0, px:0 }));
+function animArms(dt, rage, vx){
+  const n = Math.max(1, Math.ceil(dt/.008)), h = dt/n, live = R && (state === "play" || state === "pause"), low = live && R.hunger < 28 && !rage;
+  for(const A of ARMS){
+    const p = A.s > 0 ? 0 : 1; let a = .5+.045*Math.sin(T*1.9+p*2.2), y = 0, om = 15, z = .5;
+    if(rage){ const b = Math.sin(T*21+p*Math.PI); a = .34+.3*b; y = Math.max(0,b)*9; om = 40; }                 // drumming on the table
+    else if(rw && rw.open){ a = -.12+.16*Math.sin(T*9+p); om = 20; }                                                // ta-da
+    else if(rw) a = .62; else if(state === "over") a = .86+.03*Math.sin(T*1.5+p);
+    else if(live && hurt > .1){ a = -.18; om = 26; }
+    else if(live && cheer > .15){ a = .02; om = 24; z = .4; }
+    else if(live && R.shut) a = .74;
+    else if(low){ const b = Math.sin(T*13+p*Math.PI); a = .5+.13*b; y = Math.max(0,b)*5; om = 32; }                 // impatient tapping
+    else if(live && R.food.length) a = .4;
+    else if(state === "title" && cheer > .1) a = 0;
+    a += A.s*vx*.00042;
+    for(let i=0;i<n;i++){ A.va += ((a-A.a)*om*om-2*z*om*A.va)*h; A.a += A.va*h; const push = -A.s*A.va*5.5; A.vw += ((-vx*.0011-A.w)*190-6.2*A.vw+push*4)*h; A.w += A.vw*h; }
+    A.px = vx; A.y += (y-A.y)*Math.min(1,dt*30); A.w = Math.max(-.5,Math.min(.5,A.w)); A.a = Math.max(-.5,Math.min(1.1,A.a));
+  }
 }
-function handArt(g, fit, f, fork){                              // drawn as his left hand; mirrored for the other side
-  const F = FITS[fit], p = F.gl || SKINS[f], s = f === "b" && !F.gl ? 0 : 0;
-  // sleeve and cuff, foreshortened behind the fist
-  shape(g,"M8 4Q2-30 22-36Q50-34 56-8Q58 2 54 5z",F.sl,3.5); inside(g,"M8 4Q2-30 22-36Q50-34 56-8Q58 2 54 5z",g => tone(g,"M30-40q22 14 20 50h20v-50z","rgba(29,22,38,.2)")); shape(g,"M6 4Q0-34 19-38Q31-34 33-14Q34-2 31 5z",F.cu,3);
-  // cutlery
-  const st = (d, hi, ow = 5) => { shape(g,d,"#b4c4ca",ow); inside(g,d,g => { g.fillStyle = "#eef5f5"; g.fillRect(-14,-96,hi,110); g.fillStyle = "#7f929d"; g.fillRect(hi > 11 ? 3 : 1.4,-96,20,110); }); lines(g,INK,ow > 4 ? 2 : 1.4,d); };
-  if(fork) st("M-3.500 6V-46Q-14-50-14-62V-89Q-11-92-8-89V-68Q-8-66-6-66Q-3-66-3-68V-90Q0-93 3-90V-68Q3-66 6-66Q8-66 8-68V-89Q11-92 14-89V-62Q14-50 4-46V6z",10,3.4); else st("M-4 6V-90Q15-80 12.500-46L4-43V6z",13);
-  // back of the hand
-  const palm = "M-17-36Q-20-44-6-45H10Q23-45 24-32L23-6Q22 4 10 4H-8Q-17 4-17-6z"; shape(g,palm,p[1],4.5); inside(g,palm,g => { g.fillStyle = p[0]; g.fillRect(-20,-12,46,20); });
-  digit(g,-13,-7.500,32,10.500,p,F.gl); digit(g,-17,-17,38,11.500,p,F.gl); digit(g,-18.500,-27.500,41,12,p,F.gl); digit(g,-17.500,-37.500,40,11.500,p,F.gl);
-  // thumb wraps over the top
-  g.save(); g.translate(1,-42); g.rotate(-.2); digit(g,-18,-6.500,36,13,p,true); if(!F.gl){ const n = "M-16.500-1.500Q-16-5-10.500-4.500Q-7-4-7.500-.5Q-8 2.500-12 2.500Q-16.500 2-16.500-1.500z"; g.fillStyle = p[4]; g.fill(new Path2D(n)); lines(g,p[1],1.2,n); } g.restore();
+function drawArms(cx, i, f){
+  for(const A of ARMS){
+    const s = A.s, left = s < 0, k = left ? 0 : 1, ex = cx+s*121, ey = TABLE-9-A.y, hx = ex-s*Math.sin(A.a)*PIV, hy = ey-Math.cos(A.a)*PIV, id = TOOLS[FITS[i].id][k];
+    ctx.fillStyle = "rgba(29,22,38,.28)"; ctx.beginPath(); ctx.ellipse(ex+s*2,TABLE+9,27-A.y,6-A.y*.2,0,0,7); ctx.fill();
+    ctx.save(); ctx.translate(ex,ey); ctx.rotate(-s*A.a); put2(sleeveOf(i),-35,-66); ctx.restore();
+    const hr = -s*A.a*.3; ctx.save(); ctx.translate(hx,hy);
+    if(id === "hook"){ ctx.rotate(hr); ctx.scale(-s,1); put2(hookOf(),-45,-80); ctx.restore(); continue; }
+    const ww = s*Math.max(-.14, s*A.w);                                     // never leans in far enough to cover his mouth
+    ctx.save(); ctx.rotate(hr*.5+s*.15+ww*.7); ctx.transform(1,0,-ww*.75,1,0,0); put2(toolOf(i,k),-45,-100); ctx.restore();   // lean + shear = rubbery wobble
+    ctx.rotate(hr); put2(mittOf(i,f,left),-42,-46); ctx.restore();
+  }
 }
-const handOf = (i, f, left) => cached("m"+i+f+left, 130, 116, g => { g.translate(left ? 67 : 63,102); if(left) g.scale(-1,1); handArt(g,i,f,left); });
 
 const faceImg = {}; for(const k in FACES){ const im = new Image(); im.src = "data:image/webp;base64," + FACES[k].b64; faceImg[k] = im; }
 
@@ -543,7 +594,7 @@ function events(){
     }
     else if(e.k === "miss"){
       hurt = .4; shake = 8; buzz([35,25,35]); const o = foodAt(e.why === "tray" ? .5 : 1), side = R.x < 0 ? 1 : -1;
-      fall.push({ x:cx, y:o.y, vx:side*(120+Math.random()*90), vy:e.why === "wide" ? -330 : -260, r:0, s:o.s, i:(R.thrown-1)%FOOD.length, l:1 });
+      fall.push({ x:cx, y:o.y, vx:side*(120+Math.random()*90), vy:e.why === "wide" ? -330 : -260, r:0, s:o.s, i:e.i%FOOD.length, l:1 });
       if(e.why === "tray"){ note(1250,.35,"triangle",.2,1180); note(1870,.28,"sine",.14); } else if(e.why === "wide") note(280,.25,"sawtooth",.08,120); else { note(190,.18,"square",.16,70); hiss(.1,.3,500); }
       pop({ tray:"BLOCKED!", wide:"MISSED!", shut:"MOUTH SHUT!", face:"IN THE FACE!" }[e.why], cx, MOUTH-178, 32, CREAM);
     }
@@ -690,9 +741,7 @@ function man(x, tilt, rage){
   if(ht) ctx.drawImage(ht, -115+(rage ? 0 : 3), -up+30-115, 230, 170);
   if(hurt > 0){ ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; for(let j=0;j<3;j++){ const a = T*7+j*2.1; ctx.save(); ctx.translate(Math.cos(a)*84, -up+34+Math.sin(a)*16); star(9); ctx.restore(); } }
   ctx.restore();
-  for(const s of [-1,1]){ const w = Math.max(0,Math.sin(T*22+(s > 0 ? 3.1 : 0))), lift = cheer*22+(rage ? w*20 : 0), h = handOf(i,f,s < 0), fx = cx+s*94;
-    ctx.fillStyle = "rgba(29,22,38,.3)"; ctx.beginPath(); ctx.ellipse(fx+s*14, TABLE+1, 40-lift*.5, 6-lift*.1, 0, 0, 7); ctx.fill();
-    ctx.save(); ctx.translate(fx, TABLE-2-lift); ctx.rotate(s*(.08+lift*.004)); ctx.drawImage(h, s < 0 ? -67 : -63, -102, 130, 116); ctx.restore(); }
+  drawArms(cx, i, f);
 }
 function star(r){ ctx.beginPath(); for(let i=0;i<10;i++){ const a = i*Math.PI/5-1.57, k = i&1 ? r*.45 : r; ctx.lineTo(Math.cos(a)*k, Math.sin(a)*k); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
 function draw(dt){
@@ -704,6 +753,7 @@ function draw(dt){
   else if(rw){ x = rw.i || rw.open ? 0 : rw.x0*Math.max(0,1-rw.t/.24); tilt = rw.open ? Math.sin(T*6)*.05 : 0; }
   else { x = Math.sin(T*1.1)*(state === "over" ? 0 : 12); tilt = Math.sin(T*1.7)*.035; }
   animMouth(dt, rage ? "b" : "a", live, live ? (R.x-R.px)/STEP : Math.cos(T*1.1)*60);
+  animArms(dt, rage, live ? (R.x-R.px)/STEP : Math.cos(T*1.1)*20);
   // the lane: food always flies straight up this line into the ring
   if(live && R && !rage){ for(let y=PLATE-58;y>TABLE+8;y-=19){ ctx.fillStyle = INK; ctx.fillRect(cx-6,y-8,12,15); ctx.fillStyle = GOLD; ctx.fillRect(cx-3,y-5,6,9); } }
   if(rw) rwRays();
@@ -725,11 +775,14 @@ function draw(dt){
 }
 
 // ---------------------------------------------------------------- loop, with resolution that adapts to the device
-let fn = 0, ft = 0, was = 0, lockQ = false;
+// Steps down only if it helps, waits for each change to settle, and remembers what suits this device.
+let fn = -20, ft = 0, was = 0, hold = 0, smooth = 0, tried = false;
+function quality(n){ q = n; DPR = Math.min(devicePixelRatio || 1, QUAL[q]); cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); sprites(); fn = -16; ft = 0; if(save.q !== q){ save.q = q; store(); } }
 function perf(d){
-  if(lockQ || state !== "play" || d > 120) return; ft += d; if(++fn < 70) return; const a = ft/fn; fn = ft = 0;
-  if(was){ if(a > was*.92){ q--; lockQ = true; layout(); } was = 0; return; }        // dropping didn't help (e.g. a 30 Hz battery-saver cap): undo
-  if(a > 20.5 && q < QUAL.length-1){ if(Math.min(devicePixelRatio||1, QUAL[q+1]) < DPR){ was = a; } q++; layout(); }
+  if(state !== "play" || count > 0 || d > 250) return; if(++fn <= 0) return; ft += d; if(fn < 45) return; const a = ft/fn; fn = ft = 0; if(hold > 0) hold--;
+  if(was){ const helped = a < was*.96; was = 0; if(!helped){ hold = 14; quality(q-1); return; } }          // no gain (say, a 30 Hz battery-saver cap): go back up
+  if(a > 19.5){ smooth = 0; if(q < QUAL.length-1 && !hold && Math.min(devicePixelRatio||1, QUAL[q+1]) < DPR){ was = a; quality(q+1); } else if(q < QUAL.length-1 && !hold && Math.min(devicePixelRatio||1, QUAL[q+1]) === DPR) q++; }
+  else if(q && !tried && ++smooth > 9){ tried = true; quality(q-1); }                                          // comfortably smooth: try sharper once
 }
 function frame(now){
   requestAnimationFrame(frame); const raw = now-last, dt = Math.min(.1, raw/1000); last = now; if(state === "pause") return;
@@ -745,7 +798,7 @@ function frame(now){
   recT = Math.max(0, recT-dt); shake = Math.max(0, shake-dt*38); eat = Math.max(0, eat-dt); hurt = Math.max(0, hurt-dt); ring = Math.max(0, ring-dt*3); cheer = Math.max(0, cheer-dt*4); plateK = Math.min(1, plateK+dt/.16);
   draw(dt);
 }
-layout(); toggles(); title(); requestAnimationFrame(frame);
+q = Math.min(QUAL.length-1, Math.max(0, save.q|0)); layout(); toggles(); title(); requestAnimationFrame(frame);
 if(document.fonts) document.fonts.load("20px Lilita");
 
 })();
